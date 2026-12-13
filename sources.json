@@ -65,6 +65,24 @@
       "feed": "https://tiebreakertimes.com.ph/feed/",
       "order": 10,
       "category": "Sports"
+    },
+    {
+      "name": "GMA News (YouTube)",
+      "site": "gmanetwork.com",
+      "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UCj5RwDivLksanFHf9JdMBNA",
+      "order": 11
+    },
+    {
+      "name": "ABS-CBN News (YouTube)",
+      "site": "abs-cbn.com",
+      "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UCE2606prvXQc_noEqKxVJXA",
+      "order": 12
+    },
+    {
+      "name": "Rappler (YouTube)",
+      "site": "rappler.com",
+      "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UCdqT-yR0xtLoVnFfvTtHsUw",
+      "order": 13
     }
   ],
   "US": [
@@ -127,6 +145,31 @@
       "feed": "https://feeds.bleacherreport.com/articles",
       "order": 11,
       "category": "Sports"
+    },
+    {
+      "name": "NBC News (YouTube)",
+      "site": "nbcnews.com",
+      "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UCeY0bbntWzzVIaj2z3QigXg",
+      "order": 12
+    },
+    {
+      "name": "ABC News (YouTube)",
+      "site": "abcnews.go.com",
+      "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UCBi2mrWuNuyYy4gbM6fU18Q",
+      "order": 13
+    },
+    {
+      "name": "CBS News (YouTube)",
+      "site": "cbsnews.com",
+      "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UC8p1vwvWtl6T73JiExfWs1g",
+      "order": 14
+    },
+    {
+      "name": "NBA (YouTube)",
+      "site": "nba.com",
+      "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UCWJ2lWNubArHWmf3FIHbfcQ",
+      "order": 15,
+      "category": "Sports"
     }
   ],
   "World": [
@@ -181,6 +224,24 @@
       "feed": "https://www.theguardian.com/sport/rss",
       "order": 8,
       "category": "Sports"
+    },
+    {
+      "name": "BBC News (YouTube)",
+      "site": "bbc.com",
+      "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UC16niRr50-MSBwiO3YDb3RA",
+      "order": 9
+    },
+    {
+      "name": "Al Jazeera (YouTube)",
+      "site": "aljazeera.com",
+      "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UCNye-wNBqNL5ZzHSJj3l8Bg",
+      "order": 10
+    },
+    {
+      "name": "Reuters (YouTube)",
+      "site": "reuters.com",
+      "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UChqUTb7kYRX8-EiaN3XFrSQ",
+      "order": 11
     }
   ],
   "Gaming": [
@@ -225,6 +286,18 @@
       "site": "videogameschronicle.com",
       "feed": "https://www.videogameschronicle.com/feed/",
       "order": 7
+    },
+    {
+      "name": "IGN (YouTube)",
+      "site": "ign.com",
+      "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UCKy1dAqELo0zrOtPkf0eTMw",
+      "order": 8
+    },
+    {
+      "name": "GameSpot (YouTube)",
+      "site": "gamespot.com",
+      "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UCbu2SsF-Or3Rsn3NxqODImw",
+      "order": 9
     }
   ],
   "steam": {
