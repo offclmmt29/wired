@@ -1,37 +1,164 @@
 {
   "_help": "Edit this list to change sources. order = which source wins when the same story is merged (lower first). category is optional; leave it out and Wired guesses from the headline.",
   "PH": [
-    {"name": "Inquirer", "site": "inquirer.net", "feed": "https://newsinfo.inquirer.net/feed", "order": 1},
-    {"name": "GMA News", "site": "gmanetwork.com", "feed": "https://data.gmanetwork.com/gno/rss/news/feed.xml", "order": 2},
-    {"name": "Rappler", "site": "rappler.com", "feed": "https://www.rappler.com/feed/", "order": 3},
-    {"name": "Philstar", "site": "philstar.com", "feed": "https://www.philstar.com/rss/headlines", "order": 4},
-    {"name": "Manila Bulletin", "site": "mb.com.ph", "feed": "https://mb.com.ph/rss/articles", "order": 5},
-    {"name": "BusinessWorld", "site": "bworldonline.com", "feed": "https://www.bworldonline.com/feed/", "order": 6, "category": "Business"},
-    {"name": "Abante", "site": "abante.com.ph", "feed": "https://www.abante.com.ph/feed/", "order": 7}
+    {
+      "name": "Inquirer",
+      "site": "inquirer.net",
+      "feed": "https://newsinfo.inquirer.net/feed",
+      "order": 1
+    },
+    {
+      "name": "GMA News",
+      "site": "gmanetwork.com",
+      "feed": "https://data.gmanetwork.com/gno/rss/news/feed.xml",
+      "order": 2
+    },
+    {
+      "name": "Rappler",
+      "site": "rappler.com",
+      "feed": "https://www.rappler.com/feed/",
+      "order": 3
+    },
+    {
+      "name": "Philstar",
+      "site": "philstar.com",
+      "feed": "https://www.philstar.com/rss/headlines",
+      "order": 4
+    },
+    {
+      "name": "Manila Bulletin",
+      "site": "mb.com.ph",
+      "feed": "https://mb.com.ph/rss/articles",
+      "order": 5
+    },
+    {
+      "name": "BusinessWorld",
+      "site": "bworldonline.com",
+      "feed": "https://www.bworldonline.com/feed/",
+      "order": 6,
+      "category": "Business"
+    }
   ],
   "US": [
-    {"name": "NPR", "site": "npr.org", "feed": "https://feeds.npr.org/1001/rss.xml", "order": 1},
-    {"name": "CBS News", "site": "cbsnews.com", "feed": "https://www.cbsnews.com/latest/rss/main", "order": 2},
-    {"name": "NBC News", "site": "nbcnews.com", "feed": "https://feeds.nbcnews.com/nbcnews/public/news", "order": 3},
-    {"name": "The Verge", "site": "theverge.com", "feed": "https://www.theverge.com/rss/index.xml", "order": 4, "category": "Tech"},
-    {"name": "Variety", "site": "variety.com", "feed": "https://variety.com/feed/", "order": 5, "category": "Entertainment"}
+    {
+      "name": "NPR",
+      "site": "npr.org",
+      "feed": "https://feeds.npr.org/1001/rss.xml",
+      "order": 1
+    },
+    {
+      "name": "CBS News",
+      "site": "cbsnews.com",
+      "feed": "https://www.cbsnews.com/latest/rss/main",
+      "order": 2
+    },
+    {
+      "name": "NBC News",
+      "site": "nbcnews.com",
+      "feed": "https://feeds.nbcnews.com/nbcnews/public/news",
+      "order": 3
+    },
+    {
+      "name": "The Verge",
+      "site": "theverge.com",
+      "feed": "https://www.theverge.com/rss/index.xml",
+      "order": 4,
+      "category": "Tech"
+    },
+    {
+      "name": "Variety",
+      "site": "variety.com",
+      "feed": "https://variety.com/feed/",
+      "order": 5,
+      "category": "Entertainment"
+    }
   ],
   "World": [
-    {"name": "BBC News", "site": "bbc.com", "feed": "https://feeds.bbci.co.uk/news/world/rss.xml", "order": 1},
-    {"name": "Al Jazeera", "site": "aljazeera.com", "feed": "https://www.aljazeera.com/xml/rss/all.xml", "order": 2},
-    {"name": "The Guardian", "site": "theguardian.com", "feed": "https://www.theguardian.com/world/rss", "order": 3},
-    {"name": "DW", "site": "dw.com", "feed": "https://rss.dw.com/rdf/rss-en-world", "order": 4},
-    {"name": "BBC Business", "site": "bbc.com", "feed": "https://feeds.bbci.co.uk/news/business/rss.xml", "order": 5, "category": "Business"},
-    {"name": "BBC Tech", "site": "bbc.com", "feed": "https://feeds.bbci.co.uk/news/technology/rss.xml", "order": 6, "category": "Tech"}
+    {
+      "name": "BBC News",
+      "site": "bbc.com",
+      "feed": "https://feeds.bbci.co.uk/news/world/rss.xml",
+      "order": 1
+    },
+    {
+      "name": "Al Jazeera",
+      "site": "aljazeera.com",
+      "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+      "order": 2
+    },
+    {
+      "name": "The Guardian",
+      "site": "theguardian.com",
+      "feed": "https://www.theguardian.com/world/rss",
+      "order": 3
+    },
+    {
+      "name": "DW",
+      "site": "dw.com",
+      "feed": "https://rss.dw.com/rdf/rss-en-world",
+      "order": 4
+    },
+    {
+      "name": "BBC Business",
+      "site": "bbc.com",
+      "feed": "https://feeds.bbci.co.uk/news/business/rss.xml",
+      "order": 5,
+      "category": "Business"
+    },
+    {
+      "name": "BBC Tech",
+      "site": "bbc.com",
+      "feed": "https://feeds.bbci.co.uk/news/technology/rss.xml",
+      "order": 6,
+      "category": "Tech"
+    }
   ],
   "Gaming": [
-    {"name": "IGN", "site": "ign.com", "feed": "https://feeds.feedburner.com/ign/all", "order": 1},
-    {"name": "GameSpot", "site": "gamespot.com", "feed": "https://www.gamespot.com/feeds/mashup/", "order": 2},
-    {"name": "PC Gamer", "site": "pcgamer.com", "feed": "https://www.pcgamer.com/rss/", "order": 3},
-    {"name": "Eurogamer", "site": "eurogamer.net", "feed": "https://www.eurogamer.net/feed", "order": 4},
-    {"name": "Polygon", "site": "polygon.com", "feed": "https://www.polygon.com/rss/index.xml", "order": 5},
-    {"name": "Rock Paper Shotgun", "site": "rockpapershotgun.com", "feed": "https://www.rockpapershotgun.com/feed", "order": 6},
-    {"name": "VGC", "site": "videogameschronicle.com", "feed": "https://www.videogameschronicle.com/feed/", "order": 7}
+    {
+      "name": "IGN",
+      "site": "ign.com",
+      "feed": "https://feeds.feedburner.com/ign/all",
+      "order": 1
+    },
+    {
+      "name": "GameSpot",
+      "site": "gamespot.com",
+      "feed": "https://www.gamespot.com/feeds/mashup/",
+      "order": 2
+    },
+    {
+      "name": "PC Gamer",
+      "site": "pcgamer.com",
+      "feed": "https://www.pcgamer.com/rss/",
+      "order": 3
+    },
+    {
+      "name": "Eurogamer",
+      "site": "eurogamer.net",
+      "feed": "https://www.eurogamer.net/feed",
+      "order": 4
+    },
+    {
+      "name": "Polygon",
+      "site": "polygon.com",
+      "feed": "https://www.polygon.com/rss/index.xml",
+      "order": 5
+    },
+    {
+      "name": "Rock Paper Shotgun",
+      "site": "rockpapershotgun.com",
+      "feed": "https://www.rockpapershotgun.com/feed",
+      "order": 6
+    },
+    {
+      "name": "VGC",
+      "site": "videogameschronicle.com",
+      "feed": "https://www.videogameschronicle.com/feed/",
+      "order": 7
+    }
   ],
-  "steam": {"country": "ph", "steamId": ""}
+  "steam": {
+    "country": "ph",
+    "steamId": ""
+  }
 }

@@ -128,7 +128,7 @@ try {
         try {
           const d = await get(`https://store.steampowered.com/api/appdetails?appids=${ids[i]}&cc=${cc}&filters=basic,price_overview`, true);
           const a = d[ids[i]]?.data; const p = a?.price_overview;
-          if (p && p.discount_percent > 0) pool.set(ids[i], { id: ids[i], name: a.name, discount_percent: p.discount_percent, original_price: p.initial, final_price: p.final, currency: p.currency, large_capsule_image: a.header_image });
+          if (p && p.discount_percent > 0) pool.set(ids[i], { id: ids[i], name: a.name, discount_percent: p.discount_percent, original_price: p.initial, final_price: p.final, currency: p.currency, large_capsule_image: a.header_image, type: 0 });
         } catch {}
         await new Promise(r => setTimeout(r, 400));
       }
@@ -138,7 +138,7 @@ try {
     id: g.id, name: g.name, pct: g.discount_percent, was: g.original_price / 100, now: g.final_price / 100,
     currency: g.currency || 'PHP', img: g.large_capsule_image || g.header_image || '',
     ends: g.discount_expiration ? new Date(g.discount_expiration * 1000).toISOString() : '',
-    link: `https://store.steampowered.com/app/${g.id}/`, wish: wish.has(g.id), lowest: false,
+    link: `https://store.steampowered.com/${g.type === 1 ? 'sub' : 'app'}/${g.id}/`, wish: wish.has(g.id), lowest: false,
   }));
   // Optional: IsThereAnyDeal key (repo secret ITAD_KEY) marks "lowest price ever"
   const key = process.env.ITAD_KEY;
