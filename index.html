@@ -182,9 +182,9 @@ const I={
 };
 const NAV=[['home','Home','<path d="M4 10.5 12 4l8 6.5V20h-5.5v-6h-5v6H4z"/>'],['saved','Saved','<path d="M6 3.5h12v17l-6-4.2-6 4.2z"/>'],['search','Search','<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>']];
 const navIcon=(p,on)=>`<svg viewBox="0 0 24 24" fill="none" stroke="${on?'#3D8BFF':'#8e8e93'}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
-const CHIPS=['All','Sports','Gaming','Movies'];
-const REG=['PH','US','World'];
-const S={view:location.hash==='#saved'?'saved':location.hash==='#search'?'search':'home',region:store.get('region','PH'),chip:'All',gsub:store.get('gsub','News'),msub:'Now showing',movies:null,dealF:'Biggest discount',savedF:'All',q:'',news:null,steam:null,saved:store.get('saved',[]),off:store.get('off',[]),err:''};
+const CHIPS=['All','Sports','Gaming'];
+const REG=['PH','World'];
+const S={view:location.hash==='#saved'?'saved':location.hash==='#search'?'search':'home',region:store.get('region','PH')==='PH'?'PH':'World',chip:'All',gsub:store.get('gsub','News'),msub:'Now showing',movies:null,dealF:'Biggest discount',savedF:'All',q:'',news:null,steam:null,saved:store.get('saved',[]),off:store.get('off',[]),err:''};
 const fmtTime=iso=>{try{return new Date(iso).toLocaleTimeString([], {hour:'numeric',minute:'2-digit',timeZone:'Asia/Manila'})}catch{return ''}};
 const ago=iso=>{const m=Math.max(0,(Date.now()-Date.parse(iso))/6e4);return m<60?Math.round(m)+'m':m<1440?Math.round(m/60)+'h':Math.round(m/1440)+'d'};
 const fav=site=>`<img class="fav" alt="" loading="lazy" referrerpolicy="no-referrer" src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(site)}&sz=64" onerror="this.style.visibility='hidden'">`;
@@ -249,9 +249,9 @@ function home(){
   return head()+`<div class="feed">${S.err?`<div class="empty">${esc(S.err)}</div>`:!S.news?'<div class="empty">Loading the latest stories…</div>':items.length?items.map(post).join(''):'<div class="empty">No stories here right now. Try another category, or check your source filter.</div>'}</div>`;
 }
 function saved(){
-  const f=S.savedF;const it=S.saved.filter(i=>f==='All'||i.region===f);
+  const f=S.savedF;const it=S.saved.filter(i=>f==='All'||i.region===f||(f==='World'&&i.region==='US'));
   return `<div class="big">Saved</div><div class="bigsub">${S.saved.length} stor${S.saved.length===1?'y':'ies'} · kept on this device</div>
-  <div class="chips" style="margin:0;padding:4px 18px 10px">${['All','PH','US','World','Gaming','Movies'].map(c=>`<button class="chip ${c===f?'on':''}" data-act="savedF" data-v="${c}">${c}</button>`).join('')}</div>
+  <div class="chips" style="margin:0;padding:4px 18px 10px">${['All','PH','World','Gaming'].map(c=>`<button class="chip ${c===f?'on':''}" data-act="savedF" data-v="${c}">${c}</button>`).join('')}</div>
   <div class="feed" style="border-top:.5px solid var(--line)">${it.length?it.map(i=>`<div class="sv">${safe(i.img)?`<img class="th" loading="lazy" referrerpolicy="no-referrer" alt="" src="${esc(i.img)}" data-o="${esc(i.img)}" onerror="imgFail(this)">`:'<div class="th"></div>'}<div style="flex:1"><div class="src" style="font-size:12.5px">${fav(i.site)}<b>${esc(i.source)}</b><span>· ${ago(i.time)}</span></div><a href="${esc(safe(i.link))}" target="_blank" rel="noopener"><h4>${esc(i.title)}</h4></a><div class="act">${`<button data-act="save" data-id="${esc(i.id)}" aria-label="Remove from saved">${I.bmf}</button>`}<a href="${esc(safe(i.link))}" target="_blank" rel="noopener" aria-label="Open">${I.open}</a><span style="margin-left:auto;align-self:center;font-size:11.5px;color:var(--dim)">${esc(i.region)}</span></div></div></div>`).join(''):'<div class="empty">Tap the bookmark on any story to keep it here.</div>'}</div>`;
 }
 function search(){
@@ -316,7 +316,6 @@ addEventListener('scroll',()=>{if(scrollY>400&&!S.pillDone){S.pillDone=true;$('#
 async function load(){
   try{const r=await fetch('data/news.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;S.news=await r.json();S.err=''}catch{S.err=S.news?'':'Couldn’t load stories. Check your connection and pull to refresh.'}
   try{const r=await fetch('data/steam.json?t='+Date.now(),{cache:'no-store'});if(r.ok)S.steam=await r.json()}catch{}
-  try{const r=await fetch('data/movies.json?t='+Date.now(),{cache:'no-store'});if(r.ok)S.movies=await r.json()}catch{}
   render();
 }
 render();load();

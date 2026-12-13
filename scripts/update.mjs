@@ -5,7 +5,7 @@ import fs from 'node:fs/promises';
 const ROOT = new URL('..', import.meta.url).pathname;
 const src = JSON.parse(await fs.readFile(ROOT + 'sources.json', 'utf8'));
 const UA = 'Mozilla/5.0 (compatible; WiredReader/1.0; personal news reader)';
-const MAX_AGE_H = 48, PER_REGION = 160;
+const MAX_AGE_H = 48, PER_REGION = 200;
 
 const ent = s => s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
   .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n))
@@ -126,7 +126,7 @@ const seen = new Set(Object.values(prev.regions || {}).flat().map(i => i.id));
 const prevNew = new Set(Object.values(prev.regions || {}).flat().filter(i => i.isNew).map(i => i.id));
 
 const report = [], regions = {};
-for (const region of ['PH', 'US', 'World', 'Gaming']) {
+for (const region of ['PH', 'World', 'Gaming']) {
   const all = [];
   await Promise.all((src[region] || []).map(async s => {
     try { const r = await readFeed(s, region); all.push(...r); report.push(`ok   ${region} ${s.name}: ${r.length}`); }
@@ -184,36 +184,6 @@ try {
   report.push(`ok   Steam: ${games.length} games on sale`);
 } catch (e) { report.push('FAIL Steam: ' + e.message); }
 
-// ---- Movies in PH cinemas (TMDB; repo secret TMDB_KEY) ----
-const tk = process.env.TMDB_KEY;
-if (tk) {
-  try {
-    const bearer = tk.length > 40;
-    const tm = (path, q = '') => get(`https://api.themoviedb.org/3${path}?language=en-US${q}${bearer ? '' : '&api_key=' + tk}`, true, bearer ? { authorization: 'Bearer ' + tk } : {});
-    const genres = new Map(((await tm('/genre/movie/list')).genres || []).map(g => [g.id, g.name]));
-    const pull = async (kind, pages) => { const out = []; for (let p = 1; p <= pages; p++) { const r = await tm('/movie/' + kind, `&region=PH&page=${p}`); out.push(...(r.results || [])); if (p >= (r.total_pages || 1)) break; } return out; };
-    const today = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
-    const seenM = new Set();
-    async function detail(m) {
-      const d = await tm('/movie/' + m.id, '&append_to_response=release_dates');
-      const ph = (d.release_dates?.results || []).find(r => r.iso_3166_1 === 'PH');
-      const th = (ph?.release_dates || []).filter(r => r.type === 3 || r.type === 2).sort((a, b) => a.release_date.localeCompare(b.release_date))[0];
-      return {
-        id: m.id, title: d.title || m.title, poster: d.poster_path ? 'https://image.tmdb.org/t/p/w342' + d.poster_path : '',
-        date: (th?.release_date || m.release_date || '').slice(0, 10), rating: Math.round((d.vote_average || 0) * 10) / 10, votes: d.vote_count || 0,
-        cert: (ph?.release_dates || []).map(r => r.certification).find(Boolean) || '', runtime: d.runtime || 0,
-        genre: (d.genres || []).slice(0, 2).map(g => g.name).join(', ') || (m.genre_ids || []).map(g => genres.get(g)).filter(Boolean).slice(0, 2).join(', '),
-        overview: (d.overview || '').slice(0, 300), link: `https://www.themoviedb.org/movie/${m.id}`, lang: d.original_language,
-      };
-    }
-    const nowList = [], soonList = [];
-    for (const m of (await pull('now_playing', 3))) { if (seenM.has(m.id)) continue; seenM.add(m.id); try { nowList.push(await detail(m)); } catch {} }
-    for (const m of (await pull('upcoming', 4))) { if (seenM.has(m.id)) continue; seenM.add(m.id); try { const x = await detail(m); if (x.date >= today) soonList.push(x); } catch {} }
-    nowList.sort((a, b) => b.date.localeCompare(a.date));
-    soonList.sort((a, b) => a.date.localeCompare(b.date));
-    await fs.writeFile(ROOT + 'data/movies.json', JSON.stringify({ updated: now, now: nowList, soon: soonList }));
-    report.push(`ok   Movies: ${nowList.length} now showing, ${soonList.length} coming soon`);
-  } catch (e) { report.push('FAIL Movies: ' + e.message); }
-} else report.push('skip Movies: add a TMDB_KEY repo secret to turn it on');
+
 
 console.log(report.join('\n'));
