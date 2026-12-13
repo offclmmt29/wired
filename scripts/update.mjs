@@ -25,8 +25,28 @@ function excerpt(text, title) {
   return out.trim().slice(0, 460);
 }
 
+// Ask image CDNs for a bigger version than the feed's thumbnail
+function bigger(u) {
+  if (!u) return u;
+  return u
+    .replace(/(ichef\.bbci\.co\.uk\/ace\/(?:standard|ws))\/\d+\//, '$1/976/')
+    .replace(/(ichef\.bbci\.co\.uk\/images\/ic)\/\d+x\d+\//, '$1/976x549/')
+    .replace(/-\d{2,4}x\d{2,4}(\.(?:jpe?g|png|webp))(?=$|\?)/i, '$1')
+    .replace(/([?&])w=\d{2,3}(?=&|$)/, '$1w=1280')
+    .replace(/([?&])(width)=\d{2,3}(?=&|$)(?![\s\S]*[?&]s=)/, '$1$2=1200')
+    .replace(/\/resize\/\d{2,3}x\d{2,3}/, '/resize/1200x');
+}
 function media(x) {
-  let img = attr(x, 'media:content[^>]*medium=["\']image["\']', 'url') || attr(x, 'media:thumbnail', 'url');
+  // pick the widest image the feed offers
+  let best = '', bw = -1;
+  for (const m of x.match(/<media:(?:content|thumbnail)\b[^>]*>/gi) || []) {
+    const u = attr(m, 'media:(?:content|thumbnail)', 'url'); if (!u) continue;
+    if (/medium=["']video|type=["']video/i.test(m)) continue;
+    if (/medium=["'](?!image)/i.test(m) && !/\.(jpe?g|png|webp)/i.test(u)) continue;
+    const w = +(m.match(/\bwidth=["'](\d+)/i)?.[1] || 0);
+    if (w > bw) { bw = w; best = u; }
+  }
+  let img = best;
   if (!img) { const m = x.match(/<media:content\b[^>]*url=["']([^"']+\.(?:jpe?g|png|webp)[^"']*)["']/i); if (m) img = ent(m[1]); }
   if (!img) { const m = x.match(/<enclosure\b[^>]*type=["']image[^"']*["'][^>]*>/i) || x.match(/<enclosure\b[^>]*url=["'][^"']+\.(?:jpe?g|png|webp)[^"']*["'][^>]*>/i); if (m) img = attr(m[0], 'enclosure', 'url'); }
   if (!img) { const m = ent(x).match(/<img[^>]+src=["'](https:[^"']+)["']/i); if (m) img = m[1]; }
@@ -35,6 +55,7 @@ function media(x) {
   if (y) yt = y[1] || y[2];
   const v = x.match(/<(?:media:content|enclosure)\b[^>]*(?:type=["']video\/mp4["']|medium=["']video["'])[^>]*>/i);
   if (v) video = attr(v[0], v[0].startsWith('<enclosure') ? 'enclosure' : 'media:content', 'url');
+  img = bigger(img);
   return { img: img.startsWith('https://') ? img : '', yt, video: video.startsWith('https://') ? video : '' };
 }
 
