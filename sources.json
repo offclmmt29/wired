@@ -65,13 +65,6 @@
       "feed": "https://tiebreakertimes.com.ph/feed/",
       "order": 10,
       "category": "Sports"
-    },
-    {
-      "name": "Spin.ph",
-      "site": "spin.ph",
-      "feed": "https://www.spin.ph/rss",
-      "order": 11,
-      "category": "Sports"
     }
   ],
   "US": [
@@ -140,6 +133,13 @@
       "site": "yahoo.com",
       "feed": "https://sports.yahoo.com/rss/",
       "order": 10,
+      "category": "Sports"
+    },
+    {
+      "name": "Bleacher Report",
+      "site": "bleacherreport.com",
+      "feed": "https://feeds.bleacherreport.com/articles",
+      "order": 11,
       "category": "Sports"
     }
   ],

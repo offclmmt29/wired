@@ -80,7 +80,8 @@ async function readFeed(s, region) {
   const now = Date.now();
   return blocks.map(b => {
     const title = strip(tag(b, 'title'));
-    let link = tag(b, 'link'); if (!link || !link.startsWith('http')) link = attr(b, 'link', 'href');
+    let link = tag(b, 'link').trim(); if (!link || !link.startsWith('http')) link = attr(b, 'link', 'href') || tag(b, 'guid').trim();
+    link = (link || '').replace(/^http:\/\//, 'https://');
     const desc = tag(b, 'description') || tag(b, 'summary') || tag(b, 'content:encoded') || tag(b, 'content');
     let when = Date.parse(tag(b, 'pubDate') || tag(b, 'published') || tag(b, 'updated') || tag(b, 'dc:date')) || now;
     // some PH sites label Manila time as GMT, which puts stories in the future
