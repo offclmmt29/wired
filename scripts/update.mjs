@@ -5,7 +5,7 @@ import fs from 'node:fs/promises';
 const ROOT = new URL('..', import.meta.url).pathname;
 const src = JSON.parse(await fs.readFile(ROOT + 'sources.json', 'utf8'));
 const UA = 'Mozilla/5.0 (compatible; WiredReader/1.0; personal news reader)';
-const MAX_AGE_H = 48, PER_REGION = 90;
+const MAX_AGE_H = 48, PER_REGION = 160;
 
 const ent = s => s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
   .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n))
@@ -106,7 +106,9 @@ function merge(items) {
     if (dup) { dup.more.push({ source: it.source, site: it.site, link: it.link }); if (!dup.img && it.img) dup.img = it.img; if (!dup.yt && it.yt) dup.yt = it.yt; continue; }
     out.push({ ...it, _w: w, more: [] });
   }
-  return out.map(({ _w, order, ...o }) => o).sort((a, b) => Date.parse(b.time) - Date.parse(a.time)).slice(0, PER_REGION);
+  const sorted = out.map(({ _w, order, ...o }) => o).sort((a, b) => Date.parse(b.time) - Date.parse(a.time));
+  const sports = sorted.filter(i => i.category === 'Sports').slice(0, 50), rest = sorted.filter(i => i.category !== 'Sports').slice(0, PER_REGION - sports.length);
+  return [...sports, ...rest].sort((a, b) => Date.parse(b.time) - Date.parse(a.time));
 }
 
 // Manila schedule: 0, 6, 12, 18 h (UTC+8)

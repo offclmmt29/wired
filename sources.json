@@ -37,6 +37,41 @@
       "feed": "https://www.bworldonline.com/feed/",
       "order": 6,
       "category": "Business"
+    },
+    {
+      "name": "Inquirer Sports",
+      "site": "inquirer.net",
+      "feed": "https://sports.inquirer.net/feed",
+      "order": 7,
+      "category": "Sports"
+    },
+    {
+      "name": "GMA Sports",
+      "site": "gmanetwork.com",
+      "feed": "https://data.gmanetwork.com/gno/rss/sports/feed.xml",
+      "order": 8,
+      "category": "Sports"
+    },
+    {
+      "name": "Rappler Sports",
+      "site": "rappler.com",
+      "feed": "https://www.rappler.com/sports/feed/",
+      "order": 9,
+      "category": "Sports"
+    },
+    {
+      "name": "Tiebreaker Times",
+      "site": "tiebreakertimes.com.ph",
+      "feed": "https://tiebreakertimes.com.ph/feed/",
+      "order": 10,
+      "category": "Sports"
+    },
+    {
+      "name": "Spin.ph",
+      "site": "spin.ph",
+      "feed": "https://www.spin.ph/rss",
+      "order": 11,
+      "category": "Sports"
     }
   ],
   "US": [
@@ -71,6 +106,41 @@
       "feed": "https://variety.com/feed/",
       "order": 5,
       "category": "Entertainment"
+    },
+    {
+      "name": "ESPN",
+      "site": "espn.com",
+      "feed": "https://www.espn.com/espn/rss/news",
+      "order": 6,
+      "category": "Sports"
+    },
+    {
+      "name": "ESPN NBA",
+      "site": "espn.com",
+      "feed": "https://www.espn.com/espn/rss/nba/news",
+      "order": 7,
+      "category": "Sports"
+    },
+    {
+      "name": "CBS Sports",
+      "site": "cbssports.com",
+      "feed": "https://www.cbssports.com/rss/headlines/",
+      "order": 8,
+      "category": "Sports"
+    },
+    {
+      "name": "CBS Sports NBA",
+      "site": "cbssports.com",
+      "feed": "https://www.cbssports.com/rss/headlines/nba/",
+      "order": 9,
+      "category": "Sports"
+    },
+    {
+      "name": "Yahoo Sports",
+      "site": "yahoo.com",
+      "feed": "https://sports.yahoo.com/rss/",
+      "order": 10,
+      "category": "Sports"
     }
   ],
   "World": [
@@ -111,6 +181,20 @@
       "feed": "https://feeds.bbci.co.uk/news/technology/rss.xml",
       "order": 6,
       "category": "Tech"
+    },
+    {
+      "name": "BBC Sport",
+      "site": "bbc.com",
+      "feed": "https://feeds.bbci.co.uk/sport/rss.xml",
+      "order": 7,
+      "category": "Sports"
+    },
+    {
+      "name": "Guardian Sport",
+      "site": "theguardian.com",
+      "feed": "https://www.theguardian.com/sport/rss",
+      "order": 8,
+      "category": "Sports"
     }
   ],
   "Gaming": [
