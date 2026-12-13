@@ -108,7 +108,7 @@ function merge(items) {
     out.push({ ...it, _w: w, more: [] });
   }
   const sorted = out.map(({ _w, order, ...o }) => o).sort((a, b) => Date.parse(b.time) - Date.parse(a.time));
-  const sports = sorted.filter(i => i.category === 'Sports').slice(0, 50), rest = sorted.filter(i => i.category !== 'Sports').slice(0, PER_REGION - sports.length);
+  const per = {}, sports = sorted.filter(i => i.category === 'Sports' && (per[i.source] = (per[i.source] || 0) + 1) <= 12).slice(0, 60), rest = sorted.filter(i => i.category !== 'Sports').slice(0, PER_REGION - sports.length);
   return [...sports, ...rest].sort((a, b) => Date.parse(b.time) - Date.parse(a.time));
 }
 
