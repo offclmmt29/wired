@@ -41,7 +41,7 @@ function media(x) {
   let best = '', bw = -1;
   for (const m of x.match(/<media:(?:content|thumbnail)\b[^>]*>/gi) || []) {
     const u = attr(m, 'media:(?:content|thumbnail)', 'url'); if (!u) continue;
-    if (/medium=["']video|type=["']video/i.test(m)) continue;
+    if (/medium=["']video|type=["'](?:video|application)/i.test(m) || /youtube\.com\/v\//.test(u)) continue;
     if (/medium=["'](?!image)/i.test(m) && !/\.(jpe?g|png|webp)/i.test(u)) continue;
     const w = +(m.match(/\bwidth=["'](\d+)/i)?.[1] || 0);
     if (w > bw) { bw = w; best = u; }
@@ -53,6 +53,7 @@ function media(x) {
   let video = '', yt = '';
   const y = ent(x).match(/youtube(?:-nocookie)?\.com\/(?:embed\/|watch\?v=)([\w-]{11})|youtu\.be\/([\w-]{11})/);
   if (y) yt = y[1] || y[2];
+  if (yt && (!img || /youtube\.com|ytimg\.com/.test(img))) img = `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`;
   const v = x.match(/<(?:media:content|enclosure)\b[^>]*(?:type=["']video\/mp4["']|medium=["']video["'])[^>]*>/i);
   if (v) video = attr(v[0], v[0].startsWith('<enclosure') ? 'enclosure' : 'media:content', 'url');
   img = bigger(img);
@@ -82,7 +83,7 @@ async function readFeed(s, region) {
     const title = strip(tag(b, 'title'));
     let link = tag(b, 'link').trim(); if (!link || !link.startsWith('http')) link = attr(b, 'link', 'href') || tag(b, 'guid').trim();
     link = (link || '').replace(/^http:\/\//, 'https://');
-    const desc = tag(b, 'description') || tag(b, 'summary') || tag(b, 'content:encoded') || tag(b, 'content');
+    const desc = tag(b, 'description') || tag(b, 'summary') || tag(b, 'content:encoded') || tag(b, 'content') || tag(b, 'media:description');
     let when = Date.parse(tag(b, 'pubDate') || tag(b, 'published') || tag(b, 'updated') || tag(b, 'dc:date')) || now;
     // some PH sites label Manila time as GMT, which puts stories in the future
     if (when > now + 10 * 60e3) when -= 8 * 3600e3;
