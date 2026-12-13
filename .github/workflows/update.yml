@@ -1,0 +1,39 @@
+name: Update news
+on:
+  schedule:
+    # 6 AM, 12 noon, 6 PM and 12 midnight Manila time (UTC+8)
+    - cron: '0 22 * * *'
+    - cron: '0 4 * * *'
+    - cron: '0 10 * * *'
+    - cron: '0 16 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['sources.json', 'scripts/**']
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency: { group: update, cancel-in-progress: false }
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/update.mjs
+        env:
+          ITAD_KEY: ${{ secrets.ITAD_KEY }}
+      - name: Save new data
+        run: |
+          git config user.name "wired-bot"
+          git config user.email "wired-bot@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || git commit -m "News update $(date -u +%FT%RZ)"
+          git push
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: . }
+      - id: deploy
+        uses: actions/deploy-pages@v4
