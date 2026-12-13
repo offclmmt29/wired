@@ -82,6 +82,10 @@ nav.tab svg{width:26px;height:26px}
 .sbox:focus-within{outline:2px solid var(--ac)}
 .deal{display:flex;gap:12px;padding:12px 0;border-bottom:.5px solid var(--line);align-items:center}
 .deal img{width:110px;height:51px;border-radius:8px;object-fit:cover;flex:none;background:#1c1c1e}
+.deals .deal{flex-wrap:wrap;padding:16px 0 18px;row-gap:10px}
+.deals .deal img{width:100%;height:auto;aspect-ratio:616/353;border-radius:12px}
+.deals .deal>div:nth-child(2){flex:1;min-width:0}
+.deals .deal .dn{font-size:16px}
 .dn{font-size:15px;font-weight:600;line-height:1.25}
 .meta{font-size:12px;color:var(--dim);margin-top:3px}
 .low{display:inline-block;font-size:10.5px;font-weight:700;color:#7ee2a8;background:rgba(48,209,88,.14);padding:2px 6px;border-radius:6px;margin-top:4px}
@@ -239,7 +243,7 @@ function home(){
   if(S.chip==='Movies')return head()+`<div class="feed">${movies()}</div><div class="note">Movie info and posters from TMDB, Philippine release dates.${S.movies?' Updated '+fmtTime(S.movies.updated)+'.':''}</div>`;
   if(S.chip==='Gaming'&&S.gsub==='Steam sales'){
     const f=['Biggest discount','Lowest ever','Wishlist','Under ₱300'];
-    return head()+`<div class="chips" style="margin:0;padding:12px 18px 8px">${f.map(x=>`<button class="chip ${x===S.dealF?'w':''}" data-act="dealF" data-v="${x}">${x}</button>`).join('')}</div><div class="feed" style="border-top:.5px solid var(--line)">${deals()}</div><div class="note">Prices from the Steam store${S.steam?.country==='ph'?' (Philippines)':''}. Updated ${S.steam?fmtTime(S.steam.updated):'—'}.</div>`;
+    return head()+`<div class="chips" style="margin:0;padding:12px 18px 8px">${f.map(x=>`<button class="chip ${x===S.dealF?'w':''}" data-act="dealF" data-v="${x}">${x}</button>`).join('')}</div><div class="feed deals" style="border-top:.5px solid var(--line)">${deals()}</div><div class="note">Prices from the Steam store${S.steam?.country==='ph'?' (Philippines)':''}. Updated ${S.steam?fmtTime(S.steam.updated):'—'}.</div>`;
   }
   const items=list();
   return head()+`<div class="feed">${S.err?`<div class="empty">${esc(S.err)}</div>`:!S.news?'<div class="empty">Loading the latest stories…</div>':items.length?items.map(post).join(''):'<div class="empty">No stories here right now. Try another category, or check your source filter.</div>'}</div>`;
