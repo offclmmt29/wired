@@ -101,20 +101,6 @@
       "category": "Entertainment"
     },
     {
-      "name": "ESPN",
-      "site": "espn.com",
-      "feed": "https://www.espn.com/espn/rss/news",
-      "order": 6,
-      "category": "Sports"
-    },
-    {
-      "name": "ESPN NBA",
-      "site": "espn.com",
-      "feed": "https://www.espn.com/espn/rss/nba/news",
-      "order": 7,
-      "category": "Sports"
-    },
-    {
       "name": "CBS Sports",
       "site": "cbssports.com",
       "feed": "https://www.cbssports.com/rss/headlines/",
