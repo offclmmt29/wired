@@ -142,6 +142,7 @@ nav.tab svg{width:26px;height:26px}
 <div class="dim" id="dim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
 <script>
+window.imgFail=function(el,hideParent){if(!el.dataset.p){el.dataset.p="1";el.src="https://wsrv.nl/?url="+encodeURIComponent(el.dataset.o)+"&w=900&we&output=jpg";return}if(hideParent)el.parentNode.style.display="none";else el.style.visibility="hidden"};
 window.addEventListener("error",e=>{const m=document.getElementById("main");if(m)m.insertAdjacentHTML("afterbegin",`<div style="margin:16px;padding:12px;border-radius:10px;background:#3a1010;color:#ffb4b4;font:13px/1.4 -apple-system,sans-serif">Something went wrong: ${String(e.message).replace(/</g,"&lt;")} (line ${e.lineno})</div>`)});
 </script>
 <script>
@@ -167,7 +168,7 @@ const REG=['PH','US','World'];
 const S={view:location.hash==='#saved'?'saved':location.hash==='#search'?'search':'home',region:store.get('region','PH'),chip:'All',gsub:store.get('gsub','News'),dealF:'Biggest discount',savedF:'All',q:'',news:null,steam:null,saved:store.get('saved',[]),off:store.get('off',[]),err:''};
 const fmtTime=iso=>{try{return new Date(iso).toLocaleTimeString([], {hour:'numeric',minute:'2-digit',timeZone:'Asia/Manila'})}catch{return ''}};
 const ago=iso=>{const m=Math.max(0,(Date.now()-Date.parse(iso))/6e4);return m<60?Math.round(m)+'m':m<1440?Math.round(m/60)+'h':Math.round(m/1440)+'d'};
-const fav=site=>`<img class="fav" alt="" loading="lazy" src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(site)}&sz=64" onerror="this.style.visibility='hidden'">`;
+const fav=site=>`<img class="fav" alt="" loading="lazy" referrerpolicy="no-referrer" src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(site)}&sz=64" onerror="this.style.visibility='hidden'">`;
 const peso=(n,c)=>c==='PHP'?'₱'+Math.round(n).toLocaleString('en-PH'):n.toLocaleString(undefined,{style:'currency',currency:c||'USD'});
 const isSaved=id=>S.saved.some(x=>x.id===id);
 const allItems=()=>S.news?Object.values(S.news.regions).flat():[];
@@ -181,7 +182,7 @@ function list(){
 }
 function post(i){
   const vid=i.yt||i.video;
-  const media=safe(i.img)||vid?`<button class="media" data-act="${vid?'play':'link'}" data-id="${esc(i.id)}" aria-label="${vid?'Play video':'Open article'}" style="width:100%">${safe(i.img)?`<img loading="lazy" alt="" src="${esc(i.img)}" onerror="this.parentNode.style.display='none'">`:''}${vid?`<span class="play"><span>${I.play}</span></span>`:''}</button>`:'';
+  const media=safe(i.img)||vid?`<button class="media" data-act="${vid?'play':'link'}" data-id="${esc(i.id)}" aria-label="${vid?'Play video':'Open article'}" style="width:100%">${safe(i.img)?`<img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" src="${esc(i.img)}" data-o="${esc(i.img)}" onerror="imgFail(this,1)">`:''}${vid?`<span class="play"><span>${I.play}</span></span>`:''}</button>`:'';
   const dups=(i.more||[]).filter(d=>safe(d.link));
   return `<article class="post"><div class="src">${fav(i.site)}<b>${esc(i.source)}</b><span>· ${ago(i.time)}</span>${i.isNew?'<span class="new">· NEW</span>':''}${dups.length?`<button class="more" data-act="dups">+${dups.length} source${dups.length>1?'s':''}</button>`:''}</div>
   <div class="dups">${dups.map(d=>`<a href="${esc(d.link)}" target="_blank" rel="noopener">${fav(d.site)}${esc(d.source)} ${I.open.replace('viewBox','width="14" height="14" viewBox')}</a>`).join('')}</div>
@@ -196,7 +197,7 @@ function deals(n){
   d=[...d].sort((a,b)=>b.pct-a.pct).slice(0,n||999);
   if(!d.length)return `<div class="empty">${!S.steam?'Steam sales load with the next update.':S.dealF==='Wishlist'?'Add your Steam ID in sources.json (and make your wishlist public) to see wishlist deals.':S.dealF==='Lowest ever'?'“Lowest ever” needs a free IsThereAnyDeal key. Nothing to show yet.':'No games match this filter right now.'}</div>`;
   return d.map(x=>{const end=x.ends?new Date(x.ends):null;const days=end?Math.ceil((end-Date.now())/864e5):0;
-    return `<a class="deal" href="${esc(safe(x.link))}" target="_blank" rel="noopener">${safe(x.img)?`<img loading="lazy" alt="" src="${esc(x.img)}">`:'<img alt="">'}<div><div class="dn">${esc(x.name)}</div><div class="meta">${end?(days<=1?'Ends today':days<=7?`Ends in ${days} days`:'Ends '+end.toLocaleDateString([], {month:'short',day:'numeric'})):'Sale on now'}</div>${x.lowest?'<span class="low">LOWEST PRICE EVER</span>':''}${x.wish?'<div class="wish">★ On your wishlist</div>':''}</div><div class="pr"><span class="pct">-${x.pct|0}%</span><div class="old">${peso(x.was,x.currency)}</div><div class="now">${peso(x.now,x.currency)}</div></div></a>`}).join('');
+    return `<a class="deal" href="${esc(safe(x.link))}" target="_blank" rel="noopener">${safe(x.img)?`<img loading="lazy" referrerpolicy="no-referrer" alt="" src="${esc(x.img)}" data-o="${esc(x.img)}" onerror="imgFail(this)">`:'<img alt="">'}<div><div class="dn">${esc(x.name)}</div><div class="meta">${end?(days<=1?'Ends today':days<=7?`Ends in ${days} days`:'Ends '+end.toLocaleDateString([], {month:'short',day:'numeric'})):'Sale on now'}</div>${x.lowest?'<span class="low">LOWEST PRICE EVER</span>':''}${x.wish?'<div class="wish">★ On your wishlist</div>':''}</div><div class="pr"><span class="pct">-${x.pct|0}%</span><div class="old">${peso(x.was,x.currency)}</div><div class="now">${peso(x.now,x.currency)}</div></div></a>`}).join('');
 }
 function head(){
   const u=S.news?`Updated <b>${fmtTime(S.news.updated)}</b> · next ${fmtTime(S.news.next)}`:'Loading…';
@@ -217,7 +218,7 @@ function saved(){
   const f=S.savedF;const it=S.saved.filter(i=>f==='All'||i.region===f);
   return `<div class="big">Saved</div><div class="bigsub">${S.saved.length} stor${S.saved.length===1?'y':'ies'} · kept on this device</div>
   <div class="chips" style="margin:0;padding:4px 18px 10px">${['All','PH','US','World','Gaming'].map(c=>`<button class="chip ${c===f?'on':''}" data-act="savedF" data-v="${c}">${c}</button>`).join('')}</div>
-  <div class="feed" style="border-top:.5px solid var(--line)">${it.length?it.map(i=>`<div class="sv">${safe(i.img)?`<img class="th" loading="lazy" alt="" src="${esc(i.img)}">`:'<div class="th"></div>'}<div style="flex:1"><div class="src" style="font-size:12.5px">${fav(i.site)}<b>${esc(i.source)}</b><span>· ${ago(i.time)}</span></div><a href="${esc(safe(i.link))}" target="_blank" rel="noopener"><h4>${esc(i.title)}</h4></a><div class="act">${`<button data-act="save" data-id="${esc(i.id)}" aria-label="Remove from saved">${I.bmf}</button>`}<a href="${esc(safe(i.link))}" target="_blank" rel="noopener" aria-label="Open">${I.open}</a><span style="margin-left:auto;align-self:center;font-size:11.5px;color:var(--dim)">${esc(i.region)}</span></div></div></div>`).join(''):'<div class="empty">Tap the bookmark on any story to keep it here.</div>'}</div>`;
+  <div class="feed" style="border-top:.5px solid var(--line)">${it.length?it.map(i=>`<div class="sv">${safe(i.img)?`<img class="th" loading="lazy" referrerpolicy="no-referrer" alt="" src="${esc(i.img)}" data-o="${esc(i.img)}" onerror="imgFail(this)">`:'<div class="th"></div>'}<div style="flex:1"><div class="src" style="font-size:12.5px">${fav(i.site)}<b>${esc(i.source)}</b><span>· ${ago(i.time)}</span></div><a href="${esc(safe(i.link))}" target="_blank" rel="noopener"><h4>${esc(i.title)}</h4></a><div class="act">${`<button data-act="save" data-id="${esc(i.id)}" aria-label="Remove from saved">${I.bmf}</button>`}<a href="${esc(safe(i.link))}" target="_blank" rel="noopener" aria-label="Open">${I.open}</a><span style="margin-left:auto;align-self:center;font-size:11.5px;color:var(--dim)">${esc(i.region)}</span></div></div></div>`).join(''):'<div class="empty">Tap the bookmark on any story to keep it here.</div>'}</div>`;
 }
 function search(){
   const q=S.q.trim().toLowerCase();
@@ -248,7 +249,7 @@ function player(i){
   const more=allItems().filter(x=>(x.yt||x.video)&&x.id!==i.id).slice(0,4);
   openSheet(`<div class="player">${v}</div><div class="sbody"><div class="src">${fav(i.site)}<b>${esc(i.source)}</b><span>· ${ago(i.time)}</span></div><h3>${esc(i.title)}</h3>
   <div style="display:flex;gap:10px"><a class="btn" href="${esc(safe(i.link))}" target="_blank" rel="noopener">${I.openw}Open on ${esc(i.source)}</a><button class="btn2" data-act="save" data-id="${esc(i.id)}" aria-label="Save">${isSaved(i.id)?I.bmf:I.bm}</button></div>
-  ${more.length?`<div class="lab">MORE VIDEOS</div>${more.map(m=>`<button class="next" data-act="play" data-id="${esc(m.id)}">${safe(m.img)?`<img alt="" src="${esc(m.img)}">`:'<img alt="">'}<div><div class="meta" style="margin:0 0 3px">${esc(m.source)} · ${ago(m.time)}</div><h5>${esc(m.title)}</h5></div></button>`).join('')}`:''}</div>`);
+  ${more.length?`<div class="lab">MORE VIDEOS</div>${more.map(m=>`<button class="next" data-act="play" data-id="${esc(m.id)}">${safe(m.img)?`<img referrerpolicy="no-referrer" alt="" src="${esc(m.img)}" data-o="${esc(m.img)}" onerror="imgFail(this)">`:'<img alt="">'}<div><div class="meta" style="margin:0 0 3px">${esc(m.source)} · ${ago(m.time)}</div><h5>${esc(m.title)}</h5></div></button>`).join('')}`:''}</div>`);
 }
 function sourcesSheet(){
   const reg=S.chip==='Gaming'?'Gaming':S.region;
