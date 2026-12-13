@@ -61,7 +61,10 @@ async function readFeed(s, region) {
     const title = strip(tag(b, 'title'));
     let link = tag(b, 'link'); if (!link || !link.startsWith('http')) link = attr(b, 'link', 'href');
     const desc = tag(b, 'description') || tag(b, 'summary') || tag(b, 'content:encoded') || tag(b, 'content');
-    const when = Date.parse(tag(b, 'pubDate') || tag(b, 'published') || tag(b, 'updated') || tag(b, 'dc:date')) || now;
+    let when = Date.parse(tag(b, 'pubDate') || tag(b, 'published') || tag(b, 'updated') || tag(b, 'dc:date')) || now;
+    // some PH sites label Manila time as GMT, which puts stories in the future
+    if (when > now + 10 * 60e3) when -= 8 * 3600e3;
+    if (when > now) when = now;
     const m = media(b);
     return {
       id: (link || title).replace(/[?#].*$/, ''), title, link, region,
