@@ -134,13 +134,16 @@ nav.tab svg{width:26px;height:26px}
 <body>
 <div class="app">
   <aside class="side" id="side"></aside>
-  <main id="main"></main>
+  <main id="main"><div style="padding:60px 24px;text-align:center;color:#8e8e93">Loading Wired…</div></main>
   <aside class="rail" id="rail"></aside>
 </div>
 <button class="pill" id="pill"></button>
 <nav class="tab" id="tab"></nav>
 <div class="dim" id="dim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+<script>
+window.addEventListener("error",e=>{const m=document.getElementById("main");if(m)m.insertAdjacentHTML("afterbegin",`<div style="margin:16px;padding:12px;border-radius:10px;background:#3a1010;color:#ffb4b4;font:13px/1.4 -apple-system,sans-serif">Something went wrong: ${String(e.message).replace(/</g,"&lt;")} (line ${e.lineno})</div>`)});
+</script>
 <script>
 {
 const $=s=>document.querySelector(s);
