@@ -108,6 +108,16 @@ nav.tab svg{width:26px;height:26px}
 .tog i{width:46px;height:28px;border-radius:14px;background:#39393d;position:relative;flex:none}
 .tog i::after{content:"";position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:12px;background:#fff;transition:left .15s}
 .tog.on i{background:#30d158}.tog.on i::after{left:20px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px 12px;padding:4px 0 12px}
+.mv{text-align:left;display:block}.mv .ps{aspect-ratio:2/3;border-radius:12px;position:relative;overflow:hidden;background:#1c1c1e}
+.mv .ps img,.cs .ps img{width:100%;height:100%;object-fit:cover;display:block}
+.mv .t{font-size:14px;font-weight:600;margin-top:7px;line-height:1.25}.mv .m,.cs .m{font-size:12px;color:var(--dim);margin-top:2px}
+.rt{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.65);font-size:11px;font-weight:700;padding:2px 6px;border-radius:6px;color:#fff}
+.day{font-size:12px;font-weight:700;color:var(--dim);letter-spacing:.3px;padding:14px 0 4px}
+.cs{display:flex;gap:12px;padding:8px 0;align-items:center}.cs .ps{width:62px;aspect-ratio:2/3;border-radius:8px;flex:none;overflow:hidden;background:#1c1c1e}
+.cs .t{font-size:15px;font-weight:600;line-height:1.25}
+.svbtn{margin-left:auto;flex:none;font-size:12.5px;font-weight:600;color:var(--ac);background:rgba(61,139,255,.13);padding:7px 12px;border-radius:14px}
+.svbtn.on{background:var(--ac);color:#fff}
 .note{font-size:12px;color:var(--dim);padding:14px 18px}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.sheet{transition:none}}
@@ -168,16 +178,16 @@ const I={
 };
 const NAV=[['home','Home','<path d="M4 10.5 12 4l8 6.5V20h-5.5v-6h-5v6H4z"/>'],['saved','Saved','<path d="M6 3.5h12v17l-6-4.2-6 4.2z"/>'],['search','Search','<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>']];
 const navIcon=(p,on)=>`<svg viewBox="0 0 24 24" fill="none" stroke="${on?'#3D8BFF':'#8e8e93'}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
-const CHIPS=['All','Politics','Business','Tech','Entertainment','Sports','Gaming'];
+const CHIPS=['All','Sports','Gaming','Movies'];
 const REG=['PH','US','World'];
-const S={view:location.hash==='#saved'?'saved':location.hash==='#search'?'search':'home',region:store.get('region','PH'),chip:'All',gsub:store.get('gsub','News'),dealF:'Biggest discount',savedF:'All',q:'',news:null,steam:null,saved:store.get('saved',[]),off:store.get('off',[]),err:''};
+const S={view:location.hash==='#saved'?'saved':location.hash==='#search'?'search':'home',region:store.get('region','PH'),chip:'All',gsub:store.get('gsub','News'),msub:'Now showing',movies:null,dealF:'Biggest discount',savedF:'All',q:'',news:null,steam:null,saved:store.get('saved',[]),off:store.get('off',[]),err:''};
 const fmtTime=iso=>{try{return new Date(iso).toLocaleTimeString([], {hour:'numeric',minute:'2-digit',timeZone:'Asia/Manila'})}catch{return ''}};
 const ago=iso=>{const m=Math.max(0,(Date.now()-Date.parse(iso))/6e4);return m<60?Math.round(m)+'m':m<1440?Math.round(m/60)+'h':Math.round(m/1440)+'d'};
 const fav=site=>`<img class="fav" alt="" loading="lazy" referrerpolicy="no-referrer" src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(site)}&sz=64" onerror="this.style.visibility='hidden'">`;
 const peso=(n,c)=>c==='PHP'?'₱'+Math.round(n).toLocaleString('en-PH'):n.toLocaleString(undefined,{style:'currency',currency:c||'USD'});
 const isSaved=id=>S.saved.some(x=>x.id===id);
 const allItems=()=>S.news?Object.values(S.news.regions).flat():[];
-const byId=id=>allItems().find(i=>i.id===id)||S.saved.find(i=>i.id===id);
+const byId=id=>allItems().find(i=>i.id===id)||S.saved.find(i=>i.id===id)||mById(id);
 
 function list(){
   if(!S.news)return [];
@@ -204,14 +214,29 @@ function deals(n){
   return d.map(x=>{const end=x.ends?new Date(x.ends):null;const days=end?Math.ceil((end-Date.now())/864e5):0;
     return `<a class="deal" href="${esc(safe(x.link))}" target="_blank" rel="noopener">${safe(x.img)?`<img loading="lazy" referrerpolicy="no-referrer" alt="" src="${esc(x.img)}" data-o="${esc(x.img)}" onerror="imgFail(this)">`:'<img alt="">'}<div><div class="dn">${esc(x.name)}</div><div class="meta">${end?(days<=1?'Ends today':days<=7?`Ends in ${days} days`:'Ends '+end.toLocaleDateString([], {month:'short',day:'numeric'})):'Sale on now'}</div>${x.lowest?'<span class="low">LOWEST PRICE EVER</span>':''}${x.wish?'<div class="wish">★ On your wishlist</div>':''}</div><div class="pr"><span class="pct">-${x.pct|0}%</span><div class="old">${peso(x.was,x.currency)}</div><div class="now">${peso(x.now,x.currency)}</div></div></a>`}).join('');
 }
+const mItem=m=>({id:'tmdb'+m.id,title:m.title,link:m.link,img:m.poster,source:'Movies',site:'themoviedb.org',time:new Date().toISOString(),region:'Movies',excerpt:m.overview||'',category:'Movies',more:[]});
+const mById=id=>{const all=[...(S.movies?.now||[]),...(S.movies?.soon||[])];const m=all.find(x=>'tmdb'+x.id===id);return m?mItem(m):null};
+const pimg=u=>safe(u)?`<img loading="lazy" referrerpolicy="no-referrer" alt="" src="${esc(u)}" data-o="${esc(u)}" onerror="imgFail(this)">`:'';
+const mdate=d=>{try{return new Date(d+'T00:00:00+08:00').toLocaleDateString([], {weekday:'short',month:'short',day:'numeric',timeZone:'Asia/Manila'})}catch{return d}};
+function movies(){
+  const M=S.movies;
+  if(!M)return '<div class="empty">The Movies tab turns on once the TMDB key is added. After that it fills in at the next update.</div>';
+  if(S.msub==='Now showing'){
+    return M.now.length?`<div class="grid2">${M.now.map(m=>`<a class="mv" href="${esc(safe(m.link))}" target="_blank" rel="noopener"><div class="ps">${pimg(m.poster)}${m.rating&&m.votes>20?`<span class="rt">★ ${esc(m.rating.toFixed(1))}</span>`:''}</div><div class="t">${esc(m.title)}</div><div class="m">${esc([m.genre,m.runtime?Math.floor(m.runtime/60)+'h '+(m.runtime%60)+'m':'',m.cert].filter(Boolean).join(' · '))}</div></a>`).join('')}</div>`:'<div class="empty">No movies listed right now.</div>';
+  }
+  const groups=[];for(const m of M.soon){const k=m.date.slice(0,7);let g=groups.find(x=>x.k===k);if(!g)groups.push(g={k,items:[]});g.items.push(m)}
+  return groups.length?groups.map(g=>`<div class="day">${esc(new Date(g.k+'-15').toLocaleDateString([], {month:'long',year:'numeric'}).toUpperCase())}</div>${g.items.map(m=>`<div class="cs"><a class="ps" href="${esc(safe(m.link))}" target="_blank" rel="noopener">${pimg(m.poster)}</a><a href="${esc(safe(m.link))}" target="_blank" rel="noopener" style="min-width:0"><div class="t">${esc(m.title)}</div><div class="m">Opens ${esc(mdate(m.date))}${m.genre?' · '+esc(m.genre):''}</div>${/-12-2[5-9]$/.test(m.date)&&m.lang==='tl'?'<span class="low" style="color:#ffd60a;background:rgba(255,214,10,.13)">MMFF</span>':''}</a><button class="svbtn ${isSaved('tmdb'+m.id)?'on':''}" data-act="msave" data-id="tmdb${m.id}">${isSaved('tmdb'+m.id)?'Saved':'Save'}</button></div>`).join('')}`).join(''):'<div class="empty">No upcoming movies listed yet.</div>';
+}
 function head(){
   const u=S.news?`Updated <b>${fmtTime(S.news.updated)}</b> · next ${fmtTime(S.news.next)}`:'Loading…';
   return `<header class="top"><div class="row1"><div><div class="logo">Wired.</div><div class="upd">${u}</div></div><div style="display:flex;gap:8px"><button class="ib" data-act="sources" aria-label="Choose sources">${I.filter}</button><button class="ib" data-act="nav" data-v="search" aria-label="Search">${I.search}</button></div></div>
-  <div class="seg">${REG.map(r=>`<button class="${r===S.region&&S.chip!=='Gaming'?'on':''}" data-act="region" data-v="${r}">${r}</button>`).join('')}</div>
+  <div class="seg">${REG.map(r=>`<button class="${r===S.region&&S.chip!=='Gaming'&&S.chip!=='Movies'?'on':''}" data-act="region" data-v="${r}">${r}</button>`).join('')}</div>
   <div class="chips" id="chips">${CHIPS.map(c=>`<button class="chip ${c===S.chip?'on':''}" data-act="chip" data-v="${c}">${c}</button>`).join('')}</div>
+  ${S.chip==='Movies'?`<div class="sub">${['Now showing','Coming soon'].map(t=>`<button class="${t===S.msub?'on':''}" data-act="msub" data-v="${t}">${t}</button>`).join('')}</div>`:''}
   ${S.chip==='Gaming'?`<div class="sub">${['News','Steam sales'].map(t=>`<button class="${t===S.gsub?'on':''}" data-act="gsub" data-v="${t}">${t}</button>`).join('')}</div>`:''}</header>`;
 }
 function home(){
+  if(S.chip==='Movies')return head()+`<div class="feed">${movies()}</div><div class="note">Movie info and posters from TMDB, Philippine release dates.${S.movies?' Updated '+fmtTime(S.movies.updated)+'.':''}</div>`;
   if(S.chip==='Gaming'&&S.gsub==='Steam sales'){
     const f=['Biggest discount','Lowest ever','Wishlist','Under ₱300'];
     return head()+`<div class="chips" style="margin:0;padding:12px 18px 8px">${f.map(x=>`<button class="chip ${x===S.dealF?'w':''}" data-act="dealF" data-v="${x}">${x}</button>`).join('')}</div><div class="feed" style="border-top:.5px solid var(--line)">${deals()}</div><div class="note">Prices from the Steam store${S.steam?.country==='ph'?' (Philippines)':''}. Updated ${S.steam?fmtTime(S.steam.updated):'—'}.</div>`;
@@ -222,7 +247,7 @@ function home(){
 function saved(){
   const f=S.savedF;const it=S.saved.filter(i=>f==='All'||i.region===f);
   return `<div class="big">Saved</div><div class="bigsub">${S.saved.length} stor${S.saved.length===1?'y':'ies'} · kept on this device</div>
-  <div class="chips" style="margin:0;padding:4px 18px 10px">${['All','PH','US','World','Gaming'].map(c=>`<button class="chip ${c===f?'on':''}" data-act="savedF" data-v="${c}">${c}</button>`).join('')}</div>
+  <div class="chips" style="margin:0;padding:4px 18px 10px">${['All','PH','US','World','Gaming','Movies'].map(c=>`<button class="chip ${c===f?'on':''}" data-act="savedF" data-v="${c}">${c}</button>`).join('')}</div>
   <div class="feed" style="border-top:.5px solid var(--line)">${it.length?it.map(i=>`<div class="sv">${safe(i.img)?`<img class="th" loading="lazy" referrerpolicy="no-referrer" alt="" src="${esc(i.img)}" data-o="${esc(i.img)}" onerror="imgFail(this)">`:'<div class="th"></div>'}<div style="flex:1"><div class="src" style="font-size:12.5px">${fav(i.site)}<b>${esc(i.source)}</b><span>· ${ago(i.time)}</span></div><a href="${esc(safe(i.link))}" target="_blank" rel="noopener"><h4>${esc(i.title)}</h4></a><div class="act">${`<button data-act="save" data-id="${esc(i.id)}" aria-label="Remove from saved">${I.bmf}</button>`}<a href="${esc(safe(i.link))}" target="_blank" rel="noopener" aria-label="Open">${I.open}</a><span style="margin-left:auto;align-self:center;font-size:11.5px;color:var(--dim)">${esc(i.region)}</span></div></div></div>`).join(''):'<div class="empty">Tap the bookmark on any story to keep it here.</div>'}</div>`;
 }
 function search(){
@@ -242,9 +267,9 @@ function render(){
   $('#tab').innerHTML=NAV.map(([k,l,p])=>`<button class="${k===v?'on':''}" data-act="nav" data-v="${k}">${navIcon(p,k===v)}${l}</button>`).join('');
   $('#side').innerHTML=`<div class="logo">Wired.</div>`+NAV.map(([k,l,p])=>`<button class="${k===v?'on':''}" data-act="nav" data-v="${k}">${navIcon(p,k===v)}${l}</button>`).join('')+`<div class="foot">${S.news?`Updated ${fmtTime(S.news.updated)}<br>Next ${fmtTime(S.news.next)}`:''}</div>`;
   $('#rail').innerHTML=rail();
-  const n=v==='home'&&S.chip!=='Gaming'||S.gsub==='News'?list().filter(i=>i.isNew).length:0;
-  const pill=$('#pill');pill.innerHTML=`${I.up}${n} new stor${n===1?'y':'ies'}`;const hb=document.querySelector('header.top');if(hb){const r=hb.getBoundingClientRect();pill.style.top=(r.bottom+10)+'px';pill.style.left=(r.left+r.width/2)+'px'}pill.classList.toggle('show',v==='home'&&n>0&&!S.pillDone&&!(S.chip==='Gaming'&&S.gsub!=='News'));
-  if(S.chip==='Gaming'){const c=$('#chips');if(c)c.scrollLeft=c.scrollWidth}
+  const n=v==='home'&&S.chip!=='Movies'&&(S.chip!=='Gaming'||S.gsub==='News')?list().filter(i=>i.isNew).length:0;
+  const pill=$('#pill');pill.innerHTML=`${I.up}${n} new stor${n===1?'y':'ies'}`;const hb=document.querySelector('header.top');if(hb){const r=hb.getBoundingClientRect();pill.style.top=(r.bottom+10)+'px';pill.style.left=(r.left+r.width/2)+'px'}pill.classList.toggle('show',v==='home'&&n>0&&!S.pillDone);
+  
   const q=$('#q');if(q){q.oninput=e=>{S.q=e.target.value;const r=$('#results');const qq=S.q.trim().toLowerCase();const res=qq?allItems().filter(i=>(i.title+' '+i.excerpt+' '+i.source).toLowerCase().includes(qq)):[];r.innerHTML=qq?(res.length?res.slice(0,60).map(post).join(''):'<div class="empty">No stories match that.</div>'):'<div class="empty">Search headlines from every tab, including Gaming.</div>'};if(S.focusQ){q.focus();S.focusQ=false}}
 }
 function openSheet(html){$('#sheet').innerHTML='<div class="grab"></div>'+html;$('#sheet').classList.add('open');$('#dim').classList.add('open')}
@@ -268,6 +293,8 @@ document.addEventListener('click',e=>{
   else if(a==='region'){S.region=v;if(S.chip==='Gaming')S.chip='All';store.set('region',v);render()}
   else if(a==='chip'){S.chip=v;render()}
   else if(a==='gsub'){S.gsub=v;store.set('gsub',v);render()}
+  else if(a==='msub'){S.msub=v;render()}
+  else if(a==='msave'){const id=b.dataset.id;if(isSaved(id))S.saved=S.saved.filter(x=>x.id!==id);else{const it=mById(id);if(it)S.saved.unshift(it)}store.set('saved',S.saved);render()}
   else if(a==='dealF'){S.dealF=v;render()}
   else if(a==='savedF'){S.savedF=v;render()}
   else if(a==='toSteam'){S.view='home';S.chip='Gaming';S.gsub='Steam sales';render();scrollTo(0,0)}
@@ -284,7 +311,8 @@ $('#pill').onclick=()=>{scrollTo({top:0,behavior:'smooth'});S.pillDone=true;$('#
 addEventListener('scroll',()=>{if(scrollY>400&&!S.pillDone){S.pillDone=true;$('#pill').classList.remove('show')}},{passive:true});
 async function load(){
   try{const r=await fetch('data/news.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;S.news=await r.json();S.err=''}catch{S.err=S.news?'':'Couldn’t load stories. Check your connection and pull to refresh.'}
-  try{const r=await fetch('data/steam.json?t='+Date.now());if(r.ok)S.steam=await r.json()}catch{}
+  try{const r=await fetch('data/steam.json?t='+Date.now(),{cache:'no-store'});if(r.ok)S.steam=await r.json()}catch{}
+  try{const r=await fetch('data/movies.json?t='+Date.now(),{cache:'no-store'});if(r.ok)S.movies=await r.json()}catch{}
   render();
 }
 render();load();

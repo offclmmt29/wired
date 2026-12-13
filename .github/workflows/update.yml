@@ -24,6 +24,7 @@ jobs:
       - run: node scripts/update.mjs
         env:
           ITAD_KEY: ${{ secrets.ITAD_KEY }}
+          TMDB_KEY: ${{ secrets.TMDB_KEY }}
       - name: Save new data
         run: |
           git config user.name "wired-bot"
