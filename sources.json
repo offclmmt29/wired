@@ -77,12 +77,6 @@
       "site": "abs-cbn.com",
       "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UCE2606prvXQc_noEqKxVJXA",
       "order": 12
-    },
-    {
-      "name": "Rappler (YouTube)",
-      "site": "rappler.com",
-      "feed": "https://www.youtube.com/feeds/videos.xml?user=rappler",
-      "order": 13
     }
   ],
   "US": [
