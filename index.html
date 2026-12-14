@@ -180,25 +180,59 @@ const I={
  play:'<svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M7 4.5v15l12.5-7.5z"/></svg>',
  up:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
 };
-const NAV=[['home','Home','<path d="M4 10.5 12 4l8 6.5V20h-5.5v-6h-5v6H4z"/>'],['saved','Saved','<path d="M6 3.5h12v17l-6-4.2-6 4.2z"/>'],['search','Search','<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>']];
+const NAV=[['home','Home','<path d="M4 10.5 12 4l8 6.5V20h-5.5v-6h-5v6H4z"/>'],['saved','Saved','<path d="M6 3.5h12v17l-6-4.2-6 4.2z"/>'],['archive','Archive','<path d="M3.5 4.5h17v4h-17zM5 8.5V20h14V8.5M9.5 12.5h5"/>'],['search','Search','<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>']];
 const navIcon=(p,on)=>`<svg viewBox="0 0 24 24" fill="none" stroke="${on?'#3D8BFF':'#8e8e93'}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const CHIPS=['All','Sports','Gaming'];
 const REG=['PH','World'];
-const S={view:location.hash==='#saved'?'saved':location.hash==='#search'?'search':'home',region:store.get('region','PH')==='PH'?'PH':'World',chip:'All',gsub:store.get('gsub','News'),msub:'Now showing',movies:null,dealF:'Biggest discount',savedF:'All',q:'',news:null,steam:null,saved:store.get('saved',[]),off:store.get('off',[]),err:''};
+const S={view:location.hash==='#saved'?'saved':location.hash==='#archive'?'archive':location.hash==='#search'?'search':'home',region:store.get('region','PH')==='PH'?'PH':'World',chip:'All',gsub:store.get('gsub','News'),msub:'Now showing',movies:null,dealF:'Biggest discount',savedF:'All',q:'',news:null,steam:null,saved:store.get('saved',[]),viewed:store.get('viewed',{}),arch:store.get('arch',[]),gone:store.get('gone',{}),archF:'All',off:store.get('off',[]),err:''};
 const fmtTime=iso=>{try{return new Date(iso).toLocaleTimeString([], {hour:'numeric',minute:'2-digit',timeZone:'Asia/Manila'})}catch{return ''}};
 const ago=iso=>{const m=Math.max(0,(Date.now()-Date.parse(iso))/6e4);return m<60?Math.round(m)+'m':m<1440?Math.round(m/60)+'h':Math.round(m/1440)+'d'};
 const fav=site=>`<img class="fav" alt="" loading="lazy" referrerpolicy="no-referrer" src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(site)}&sz=64" onerror="this.style.visibility='hidden'">`;
 const peso=(n,c)=>c==='PHP'?'₱'+Math.round(n).toLocaleString('en-PH'):n.toLocaleString(undefined,{style:'currency',currency:c||'USD'});
 const isSaved=id=>S.saved.some(x=>x.id===id);
 const allItems=()=>S.news?Object.values(S.news.regions).flat():[];
-const byId=id=>allItems().find(i=>i.id===id)||S.saved.find(i=>i.id===id)||mById(id);
+const byId=id=>allItems().find(i=>i.id===id)||S.saved.find(i=>i.id===id)||S.arch.find(a=>a.item.id===id)?.item||mById(id);
+// Archive: stories scrolled past wait in S.viewed until a pull to refresh, then stay in Archive for 1 day.
+// S.gone remembers them for 30 days so they do not come back to the feed.
+const DAY=864e5;
+const keys=i=>[i.id,...(i.more||[]).map(d=>String(d.link||'').replace(/[?#].*$/,''))].filter(k=>k&&!k.endsWith('/watch'));
+const isGone=i=>keys(i).some(k=>S.gone[k]);
+function prune(){
+  const now=Date.now();
+  S.arch=S.arch.filter(a=>now-a.at<DAY);
+  for(const k in S.gone)if(now-S.gone[k]>30*DAY)delete S.gone[k];
+  store.set('arch',S.arch);store.set('gone',S.gone);
+}
+function archiveViewed(){
+  const now=Date.now(),items=Object.values(S.viewed);
+  for(const item of items){for(const k of keys(item))S.gone[k]=now}
+  S.arch=[...items.reverse().map(item=>({item,at:now})),...S.arch.filter(a=>!S.viewed[a.item.id])];
+  S.viewed={};store.set('viewed',S.viewed);prune();
+  return items.length;
+}
+const dwell=new Map();
+function track(){
+  if(document.visibilityState!=='visible'||S.view!=='home'||$('#sheet').classList.contains('open'))return;
+  const top=document.querySelector('header.top')?.getBoundingClientRect().bottom;if(top==null)return;
+  const bottom=innerHeight-($('#tab').offsetHeight||0);
+  let changed=false;
+  for(const el of document.querySelectorAll('#main .post')){
+    const id=el.querySelector('[data-act="save"]')?.dataset.id;if(!id||S.viewed[id])continue;
+    const r=el.getBoundingClientRect();
+    const shown=Math.min(r.bottom,bottom)-Math.max(r.top,top);
+    if(shown>=Math.min(r.height,bottom-top)*.5)dwell.set(id,(dwell.get(id)||0)+200);
+    else if(r.bottom<top+r.height*.5&&dwell.get(id)>=1000){const it=byId(id);if(it){S.viewed[id]=it;changed=true}}
+  }
+  if(changed)store.set('viewed',S.viewed);
+}
+setInterval(track,200);
 
 function list(){
   if(!S.news)return [];
   let items=S.chip==='Gaming'?S.news.regions.Gaming||[]:(S.news.regions[S.region]||[]);
   if(S.chip==='All')items=items.filter(i=>i.category!=='Sports');
   else if(S.chip!=='Gaming')items=items.filter(i=>i.category===S.chip);
-  return items.filter(i=>!S.off.includes(i.source));
+  return items.filter(i=>!S.off.includes(i.source)&&!isGone(i));
 }
 function post(i){
   const vid=i.yt||i.video;
@@ -255,6 +289,13 @@ function saved(){
   <div class="chips" style="margin:0;padding:4px 18px 10px">${['All','PH','World','Gaming'].map(c=>`<button class="chip ${c===f?'on':''}" data-act="savedF" data-v="${c}">${c}</button>`).join('')}</div>
   <div class="feed" style="border-top:.5px solid var(--line)">${it.length?it.map(i=>`<div class="sv">${safe(i.img)?`<img class="th" loading="lazy" referrerpolicy="no-referrer" alt="" src="${esc(i.img)}" data-o="${esc(i.img)}" onerror="imgFail(this)">`:'<div class="th"></div>'}<div style="flex:1"><div class="src" style="font-size:12.5px">${fav(i.site)}<b>${esc(i.source)}</b><span>· ${ago(i.time)}</span></div><a href="${esc(safe(i.link))}" target="_blank" rel="noopener"><h4>${esc(i.title)}</h4></a><div class="act">${`<button data-act="save" data-id="${esc(i.id)}" aria-label="Remove from saved">${I.bmf}</button>`}<a href="${esc(safe(i.link))}" target="_blank" rel="noopener" aria-label="Open">${I.open}</a><span style="margin-left:auto;align-self:center;font-size:11.5px;color:var(--dim)">${esc(i.region)}</span></div></div></div>`).join(''):'<div class="empty">Tap the bookmark on any story to keep it here.</div>'}</div>`;
 }
+function archive(){
+  prune();
+  const f=S.archF;const it=S.arch.map(a=>a.item).filter(i=>f==='All'||i.region===f||(f==='World'&&i.region==='US'));
+  return `<div class="big">Archive</div><div class="bigsub">${S.arch.length} viewed stor${S.arch.length===1?'y':'ies'} · cleared after 1 day</div>
+  <div class="chips" style="margin:0;padding:4px 18px 10px">${['All','PH','World','Gaming'].map(c=>`<button class="chip ${c===f?'on':''}" data-act="archF" data-v="${c}">${c}</button>`).join('')}</div>
+  <div class="feed" style="border-top:.5px solid var(--line)">${it.length?it.map(i=>`<div class="sv">${safe(i.img)?`<img class="th" loading="lazy" referrerpolicy="no-referrer" alt="" src="${esc(i.img)}" data-o="${esc(i.img)}" onerror="imgFail(this)">`:'<div class="th"></div>'}<div style="flex:1"><div class="src" style="font-size:12.5px">${fav(i.site)}<b>${esc(i.source)}</b><span>· ${ago(i.time)}</span></div><a href="${esc(safe(i.link))}" target="_blank" rel="noopener"><h4>${esc(i.title)}</h4></a><div class="act"><button data-act="save" data-id="${esc(i.id)}" aria-label="Save">${isSaved(i.id)?I.bmf:I.bm}</button><a href="${esc(safe(i.link))}" target="_blank" rel="noopener" aria-label="Open">${I.open}</a><span style="margin-left:auto;align-self:center;font-size:11.5px;color:var(--dim)">${esc(i.region)}</span></div></div></div>`).join(''):'<div class="empty">Stories you scroll past show up here after you pull to refresh.</div>'}</div>`;
+}
 function search(){
   const q=S.q.trim().toLowerCase();
   const r=q?allItems().filter(i=>(i.title+' '+i.excerpt+' '+i.source).toLowerCase().includes(q)):[];
@@ -268,7 +309,7 @@ function rail(){
 }
 function render(){
   const v=S.view;
-  $('#main').innerHTML=v==='saved'?saved():v==='search'?search():home();
+  $('#main').innerHTML=v==='saved'?saved():v==='archive'?archive():v==='search'?search():home();
   $('#tab').innerHTML=NAV.map(([k,l,p])=>`<button class="${k===v?'on':''}" data-act="nav" data-v="${k}">${navIcon(p,k===v)}${l}</button>`).join('');
   $('#side').innerHTML=`<div class="logo">Wired.</div>`+NAV.map(([k,l,p])=>`<button class="${k===v?'on':''}" data-act="nav" data-v="${k}">${navIcon(p,k===v)}${l}</button>`).join('')+`<div class="foot">${S.news?`Updated ${fmtTime(S.news.updated)}<br>Next ${fmtTime(S.news.next)}`:''}</div>`;
   $('#rail').innerHTML=rail();
@@ -302,6 +343,7 @@ document.addEventListener('click',e=>{
   else if(a==='msave'){const id=b.dataset.id;if(isSaved(id))S.saved=S.saved.filter(x=>x.id!==id);else{const it=mById(id);if(it)S.saved.unshift(it)}store.set('saved',S.saved);render()}
   else if(a==='dealF'){S.dealF=v;render()}
   else if(a==='savedF'){S.savedF=v;render()}
+  else if(a==='archF'){S.archF=v;render()}
   else if(a==='toSteam'){S.view='home';S.chip='Gaming';S.gsub='Steam sales';render();scrollTo(0,0)}
   else if(a==='dups'){b.closest('.post').querySelector('.dups').classList.toggle('open')}
   else if(a==='save'){const id=b.dataset.id;if(isSaved(id))S.saved=S.saved.filter(x=>x.id!==id);else{const it=byId(id);if(it)S.saved.unshift(it)}store.set('saved',S.saved);b.innerHTML=isSaved(id)?I.bmf:I.bm;if(S.view==='saved')render()}
@@ -319,7 +361,7 @@ async function load(){
   try{const r=await fetch('data/steam.json?t='+Date.now(),{cache:'no-store'});if(r.ok)S.steam=await r.json()}catch{}
   render();
 }
-render();load();
+prune();render();load();
 // pull to refresh
 {let y0=null,dy=0,busy=false;const ptr=$('#ptr');
  const set=(d,anim)=>{ptr.style.transition=anim?'transform .2s,opacity .2s':'none';ptr.style.transform=`translateY(${Math.min(d,90)-70}px) rotate(${d*3}deg)`;ptr.style.opacity=Math.min(1,d/60)};
@@ -328,9 +370,9 @@ render();load();
  addEventListener('touchend',async()=>{if(y0==null)return;y0=null;
   if(dy<60){set(0,true);return}
   busy=true;set(80,true);ptr.classList.add('spin');const before=S.news?.updated;
-  await load();await new Promise(r=>setTimeout(r,400));
+  await load();const moved=archiveViewed();dwell.clear();render();if(moved&&S.view==='home')scrollTo(0,0);await new Promise(r=>setTimeout(r,400));
   ptr.classList.remove('spin');set(0,true);busy=false;
-  const t=$('#toast');t.textContent=S.news?.updated!==before?'New stories loaded':`Up to date · next update ${fmtTime(S.news?.next)}`;t.style.display='block';setTimeout(()=>t.style.display='none',2200)});
+  const t=$('#toast');t.textContent=moved?`${moved} viewed stor${moved===1?'y':'ies'} moved to Archive`:S.news?.updated!==before?'New stories loaded':`Up to date · next update ${fmtTime(S.news?.next)}`;t.style.display='block';setTimeout(()=>t.style.display='none',2200)});
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.news&&Date.now()>Date.parse(S.news.next)+5*6e4)load()});
 }
