@@ -196,7 +196,8 @@ const byId=id=>allItems().find(i=>i.id===id)||S.saved.find(i=>i.id===id)||mById(
 function list(){
   if(!S.news)return [];
   let items=S.chip==='Gaming'?S.news.regions.Gaming||[]:(S.news.regions[S.region]||[]);
-  if(S.chip!=='All'&&S.chip!=='Gaming')items=items.filter(i=>i.category===S.chip);
+  if(S.chip==='All')items=items.filter(i=>i.category!=='Sports');
+  else if(S.chip!=='Gaming')items=items.filter(i=>i.category===S.chip);
   return items.filter(i=>!S.off.includes(i.source));
 }
 function post(i){
