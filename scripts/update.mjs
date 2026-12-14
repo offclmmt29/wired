@@ -90,7 +90,7 @@ async function readFeed(s, region) {
     if (when > now) when = now;
     const m = media(b);
     return {
-      id: (link || title).replace(/[?#].*$/, ''), title, link, region,
+      id: (link || title).replace(/[?#].*$/, '') + (/youtube\.com\/watch/.test(link) ? '?v=' + (link.match(/[?&]v=([\w-]{11})/) || [])[1] : ''), title, link, region,
       source: s.name, site: s.site, order: s.order ?? 99,
       category: s.category || (region === 'Gaming' ? 'Gaming' : guessCat(title + ' ' + strip(desc).slice(0, 200))),
       excerpt: excerpt(strip(desc), title), time: new Date(when).toISOString(), ...m,
