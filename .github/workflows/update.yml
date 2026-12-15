@@ -10,6 +10,7 @@ on:
   push:
     paths-ignore: ['data/**']
 permissions:
+  actions: read
   contents: write
   pages: write
   id-token: write
@@ -34,5 +35,7 @@ jobs:
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: . }
+      - name: Wait for artifact to register
+        run: sleep 20
       - id: deploy
         uses: actions/deploy-pages@v4
