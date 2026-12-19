@@ -64,8 +64,8 @@ const CATS = {
   Politics: /\b(senat|congress|president|marcos|duterte|election|vote|lawmaker|minister|parliament|government|policy|impeach|biden|trump|white house|comelec|mayor|governor|diplomat|sanction)/i,
   Business: /\b(econom|market|stock|peso|dollar|inflation|bank|bsp|fed\b|rate cut|invest|trade|tariff|company|firm|profit|revenue|gdp|oil price|business|ipo|shares)/i,
   Tech: /\b(tech|ai\b|artificial intelligence|app\b|apple|google|microsoft|meta|iphone|android|software|chip|cyber|5g|startup|robot|smartphone|internet|openai|nvidia)/i,
-  Entertainment: /\b(movie|film|actor|actress|singer|concert|album|celebrity|kapuso|kapamilya|showbiz|netflix|series|box office|music|star\b|kdrama|award)/i,
-  Sports: /\b(nba|pba|gilas|fiba|football|soccer|basketball|volleyball|boxing|tennis|olympic|uaap|ncaa|game \d|playoff|championship|coach|league|match|tournament)/i,
+  Sports: /\b(nba|pba|gilas|fiba|football|soccer|basketball|volleyball|boxing|tennis|olympic|uaap|ncaa|all-star|game \d|playoff|championship|coach|league|match|tournament)/i,
+  Entertainment: /\b(movie|film|actor|actress|singer|concert|album|celebrity|kapuso|kapamilya|showbiz|netflix|series|box office|music|kdrama|award)/i,
 };
 const guessCat = t => Object.keys(CATS).find(k => CATS[k].test(t)) || 'General';
 
@@ -125,12 +125,12 @@ try { prev = JSON.parse(await fs.readFile(ROOT + 'data/news.json', 'utf8')); } c
 const seen = new Set(Object.values(prev.regions || {}).flat().map(i => i.id));
 const prevNew = new Set(Object.values(prev.regions || {}).flat().filter(i => i.isNew).map(i => i.id));
 
-const report = [], regions = {};
+const report = [], failed = [], regions = {};
 for (const region of ['PH', 'World', 'Gaming']) {
   const all = [];
   await Promise.all((src[region] || []).map(async s => {
     try { const r = await readFeed(s, region); all.push(...r); report.push(`ok   ${region} ${s.name}: ${r.length}`); }
-    catch (e) { report.push(`FAIL ${region} ${s.name}: ${e.message}`); }
+    catch (e) { report.push(`FAIL ${region} ${s.name}: ${e.message}`); failed.push(s.name); }
   }));
   regions[region] = merge(all).map(i => ({ ...i, isNew: prev.updated ? !seen.has(i.id) : false }));
 }
@@ -138,7 +138,7 @@ for (const region of ['PH', 'World', 'Gaming']) {
 for (const r in regions) if (!regions[r].length && prev.regions?.[r]) regions[r] = prev.regions[r].map(i => ({ ...i, isNew: false }));
 const now = new Date().toISOString();
 await fs.mkdir(ROOT + 'data', { recursive: true });
-await fs.writeFile(ROOT + 'data/news.json', JSON.stringify({ updated: now, next: nextRun(), regions }));
+await fs.writeFile(ROOT + 'data/news.json', JSON.stringify({ updated: now, next: nextRun(), failed, regions }));
 
 // ---- Steam sales (store prices for the chosen country) ----
 const cc = src.steam?.country || 'ph';
