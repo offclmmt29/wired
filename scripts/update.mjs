@@ -5,7 +5,8 @@ import fs from 'node:fs/promises';
 const ROOT = new URL('..', import.meta.url).pathname;
 const src = JSON.parse(await fs.readFile(ROOT + 'sources.json', 'utf8'));
 const UA = 'Mozilla/5.0 (compatible; WiredReader/1.0; personal news reader)';
-const MAX_AGE_H = 48, PER_REGION = 200;
+const MAX_AGE_H = 48, PER_REGION = 400;
+const KEEP_DAYS = 7, KEEP_MAX = 800; // stories stay up to a week, newest 800 per tab
 
 const ent = s => s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
   .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n))
@@ -113,6 +114,16 @@ function merge(items) {
   return [...sports, ...rest].sort((a, b) => Date.parse(b.time) - Date.parse(a.time));
 }
 
+// Keep last week's stories: add earlier items that this run did not fetch again
+function carry(fresh, old) {
+  const cutoff = Date.now() - KEEP_DAYS * 864e5;
+  const ids = new Set(fresh.flatMap(i => [i.id, ...i.more.map(m => m.link.replace(/[?#].*$/, ''))]));
+  const titles = fresh.map(i => words(i.title));
+  const same = t => { const w = words(t); return titles.some(o => { let n = 0; for (const x of w) if (o.has(x)) n++; return n >= 3 && n / Math.min(w.size, o.size) >= 0.6; }); };
+  const kept = old.filter(i => Date.parse(i.time) > cutoff && !ids.has(i.id) && !same(i.title)).map(i => ({ ...i, isNew: false }));
+  return [...fresh, ...kept].sort((a, b) => Date.parse(b.time) - Date.parse(a.time)).slice(0, KEEP_MAX);
+}
+
 // Manila schedule: 0, 6, 12, 18 h (UTC+8)
 function nextRun(d = new Date()) {
   const m = new Date(d.getTime() + 8 * 3600e3); const h = m.getUTCHours();
@@ -136,6 +147,7 @@ for (const region of ['PH', 'World', 'Gaming']) {
 }
 // keep old items if a whole region failed this time
 for (const r in regions) if (!regions[r].length && prev.regions?.[r]) regions[r] = prev.regions[r].map(i => ({ ...i, isNew: false }));
+for (const r of ['PH', 'World']) regions[r] = carry(regions[r], prev.regions?.[r] || []);
 const now = new Date().toISOString();
 await fs.mkdir(ROOT + 'data', { recursive: true });
 await fs.writeFile(ROOT + 'data/news.json', JSON.stringify({ updated: now, next: nextRun(), regions }));
