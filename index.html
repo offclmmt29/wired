@@ -68,7 +68,7 @@ h3 a{text-decoration:none}h3 a:hover{text-decoration:underline;text-underline-of
 .meta .sv.on svg{fill:var(--amber);stroke:var(--amber)}
 .oi{width:20px;height:20px;border-radius:50%;background:#2B3140;display:inline-grid;place-items:center;font-size:10px;font-weight:600;color:var(--text);overflow:hidden;flex:none;position:relative}
 .oi img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#fff}
-.rep{border:1px solid var(--line);border-radius:6px;padding:1px 8px;font-size:12px}
+.rep{margin-top:5px;font-size:12px;color:var(--amber)}
 .lead,.card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .lead .ph,.card .ph{border-radius:0}
 .lead .ph{aspect-ratio:16/8}.lead .tx{padding:12px 16px 10px}.lead h3{font-size:28px;line-height:1.18;margin:0}
@@ -109,7 +109,7 @@ footer{margin-top:40px;padding:20px 24px;border-top:1px solid var(--line);color:
  .panel{position:static;max-height:none;overflow:visible;padding:0}.ticker{padding:0 16px}
  .lead h3{font-size:24px}
 }
-@media (max-width:640px){.topr{flex-wrap:wrap;gap:8px}.upd{flex-basis:100%;text-align:left}.card:not(.slim){display:grid;grid-template-columns:116px minmax(0,1fr)}.card:not(.slim) .ph{aspect-ratio:auto;height:100%;min-height:92px}.card:not(.slim) .ph img{position:absolute;inset:0}.card h3{font-size:16px}.card:not(.slim) .cap{display:none}.card .rep,.card:not(.slim) .oi,.card:not(.slim) .new{display:none}.card .playb:after{transform:scale(.7)}.card .playb:before{transform:scale(.7)}.lead h3{font-size:22px}kbd{display:none}.btt{right:14px;bottom:14px}}
+@media (max-width:640px){.topr{flex-wrap:wrap;gap:8px}.upd{flex-basis:100%;text-align:left}.card:not(.slim){display:grid;grid-template-columns:116px minmax(0,1fr)}.card:not(.slim) .ph{aspect-ratio:auto;height:100%;min-height:92px}.card:not(.slim) .ph img{position:absolute;inset:0}.card h3{font-size:16px}.card:not(.slim) .cap{display:none}.card:not(.slim) .oi,.card:not(.slim) .new{display:none}.card .playb:after{transform:scale(.7)}.card .playb:before{transform:scale(.7)}.lead h3{font-size:22px}kbd{display:none}.btt{right:14px;bottom:14px}}
 </style>
 </head>
 <body>
@@ -156,6 +156,8 @@ function rel(iso){
   const tm=d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit',timeZone:PH_TZ});
   return (f({})===day?'Yesterday':d.toLocaleDateString([], {month:'short',day:'numeric',timeZone:PH_TZ}))+', '+tm;
 }
+// Card size: "7h ago", "Yesterday", "Dec 20"; the full time shows on hover.
+const relShort=iso=>rel(iso).replace(/ hours? ago/,'h ago').replace(/ min ago/,'m ago').replace(/, \d.*$/,'');
 const tm=iso=>{try{return new Date(iso).toLocaleTimeString([], {hour:'numeric',minute:'2-digit',timeZone:PH_TZ})}catch{return ''}};
 const caption=t=>{const s=String(t||'').replace(/\s+/g,' ').trim();if(!s)return '';const parts=s.match(/[^.!?]+[.!?]+["”’)]*\s*|[^.!?]+$/g)||[s];let o=parts.slice(0,4).join('').trim();return o.length>420?o.slice(0,419).trimEnd()+'…':o};
 const icon=i=>`<span class="oi">${i.site?`<img alt="" loading="lazy" referrerpolicy="no-referrer" src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(i.site)}&sz=64" onerror="this.remove()">`:''}${esc((i.source||'?')[0])}</span>`;
@@ -164,7 +166,7 @@ window.imgFail=el=>{if(!el.dataset.p){el.dataset.p='1';el.src='https://wsrv.nl/?
 
 function meta(i){
   const n=outlets(i);
-  return `<div class="meta">${icon(i)}<a href="${esc(safe(i.link))}" target="_blank" rel="noopener">${esc(i.source)}</a><span>${esc(rel(i.time))}</span>${i.isNew?'<span class="new">NEW</span>':''}${n>1?`<span class="rep">Reported by ${n} outlets</span>`:''}<button class="sv ${isSaved(i.id)?'on':''}" data-act="save" data-id="${esc(i.id)}" aria-label="${isSaved(i.id)?'Remove from saved':'Save'}">${ico.bm}</button></div>`;
+  return `${n>1?`<div class="rep">Reported by ${n} outlets</div>`:''}<div class="meta">${icon(i)}<a href="${esc(safe(i.link))}" target="_blank" rel="noopener">${esc(i.source)}</a><span title="${esc(rel(i.time))}">${esc(relShort(i.time))}</span>${i.isNew?'<span class="new">NEW</span>':''}<button class="sv ${isSaved(i.id)?'on':''}" data-act="save" data-id="${esc(i.id)}" aria-label="${isSaved(i.id)?'Remove from saved':'Save'}">${ico.bm}</button></div>`;
 }
 function card(i,lead){
   const vid=i.yt||safe(i.video),im=safe(i.img);
