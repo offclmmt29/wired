@@ -398,6 +398,13 @@ try { await updateMovies(); } catch (e) { console.log('Movies FAIL: ' + e.messag
 
 // ---- Studio trailers from YouTube channels (sources.json "trailers"). No key needed: each channel's
 // public feed is read; the channel id is found from its handle page and remembered in data/trailers.json. ----
+// Old films, re-releases, roundups, sports and library clips are not new trailers.
+function trailerOk(t) {
+  const y = (t.title.match(/\((19|20)(\d\d)\)/) || [])[0]; if (y && +y.slice(1, 5) < new Date().getFullYear()) return false;
+  if (/new trailers this week|roundup|compilation|week \d+|anniversary|re-?release|rewind|\bnfl\b|gameday|reaction|ranking|breakdown|review/i.test(t.title)) return false;
+  if (/pixar|marvel|lucasfilm|dc\b|disney|20th century|walt disney/i.test(t.channel) && /\bclip\b/i.test(t.title)) return false;
+  return true;
+}
 async function updateTrailers() {
   const list = src.trailers || []; if (!list.length) return;
   const file = ROOT + 'data/trailers.json'; let old = {}; try { old = JSON.parse(await fs.readFile(file, 'utf8')); } catch {}
@@ -412,7 +419,7 @@ async function updateTrailers() {
       const xml = await get('https://www.youtube.com/feeds/videos.xml?channel_id=' + ids[c.handle]);
       for (const b of xml.match(/<entry\b[\s\S]*?<\/entry>/gi) || []) {
         const title = strip(tag(b, 'title')), yt = tag(b, 'yt:videoId'), time = Date.parse(tag(b, 'published'));
-        if (yt && /trailer|teaser|official clip/i.test(title) && !/reaction|breakdown|review/i.test(title) && Date.now() - time < 120 * 864e5)
+        if (yt && trailerOk({ title, channel: c.name }) && /trailer|teaser|official clip/i.test(title) && !/reaction|breakdown|review/i.test(title) && Date.now() - time < 120 * 864e5)
           out.push({ yt, title, channel: c.name, time: new Date(time).toISOString() });
       }
       log.push('ok ' + c.name);
@@ -420,7 +427,7 @@ async function updateTrailers() {
   }));
   console.log('Trailers: ' + log.join('; '));
   if (!out.length) return; // keep the last good list
-  out.push(...(old.trailers || []).filter(t => Date.now() - Date.parse(t.time) < 120 * 864e5)); // keep earlier ones so the list grows
+  out.push(...(old.trailers || []).filter(trailerOk).filter(t => Date.now() - Date.parse(t.time) < 120 * 864e5)); // keep earlier ones so the list grows
   const seen = new Set(), trailers = out.sort((a, b) => Date.parse(b.time) - Date.parse(a.time)).filter(t => !seen.has(t.yt) && seen.add(t.yt)).slice(0, 150);
   await fs.writeFile(file, JSON.stringify({ updated: new Date().toISOString(), channels: ids, trailers }));
 }
