@@ -533,12 +533,5 @@
       "name": "GKIDS",
       "handle": "GKIDS"
     }
-  ],
-  "netflix": {
-    "name": "What's on Netflix",
-    "site": "whats-on-netflix.com",
-    "feed": "https://www.whats-on-netflix.com/feed/",
-    "order": 50,
-    "maxAgeH": 504
-  }
+  ]
 }

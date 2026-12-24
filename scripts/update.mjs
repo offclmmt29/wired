@@ -402,7 +402,7 @@ try { await updateMovies(); } catch (e) { console.log('Movies FAIL: ' + e.messag
 function trailerOk(t) {
   const y = (t.title.match(/\((19|20)(\d\d)\)/) || [])[0]; if (y && +y.slice(1, 5) < new Date().getFullYear()) return false;
   if (/new trailers this week|roundup|compilation|week \d+|anniversary|re-?release|rewind|\bnfl\b|gameday|reaction|ranking|breakdown|review/i.test(t.title)) return false;
-  if (/pixar|marvel|lucasfilm|dc\b|disney|20th century|walt disney/i.test(t.channel) && /\bclip\b/i.test(t.title)) return false;
+  if (/pixar|marvel|lucasfilm|star wars|dc\b|disney|20th century|walt disney/i.test(t.channel) && /\bclip\b/i.test(t.title)) return false;
   return true;
 }
 async function updateTrailers() {
@@ -433,16 +433,21 @@ async function updateTrailers() {
 }
 try { await updateTrailers(); } catch (e) { console.log('Trailers FAIL: ' + e.message); }
 
-// ---- What's on Netflix: headlines from a third-party site (whats-on-netflix.com), linked back to it. ----
+// ---- What's new on Netflix: titles and posters. With a free TMDB key (repo secret TMDB_KEY) this lists what
+// is streaming on Netflix in the Philippines and came out in the last 60 days. Without a key the app falls back to
+// Netflix's own YouTube trailers. ----
 async function updateNetflix() {
-  const f = src.netflix; if (!f) return;
-  const file = ROOT + 'data/netflix.json'; let old = {}; try { old = JSON.parse(await fs.readFile(file, 'utf8')); } catch {}
-  const now = Date.now(), items = (await readFeed(f, 'World')).filter(i => now - Date.parse(i.time) < 21 * 864e5);
-  const seen = new Set(), all = [...items, ...(old.items || [])].filter(i => !seen.has(i.id) && seen.add(i.id) && now - Date.parse(i.time) < 21 * 864e5)
-    .sort((a, b) => Date.parse(b.time) - Date.parse(a.time)).slice(0, 24).map(({ id, title, link, excerpt, time, img }) => ({ id, title, link, excerpt, time, img }));
-  if (!all.length) return;
-  await fs.writeFile(file, JSON.stringify({ updated: new Date().toISOString(), items: all }));
-  console.log('Netflix: ' + all.length);
+  const key = process.env.TMDB_KEY; if (!key) { console.log('Netflix: no TMDB_KEY, app uses Netflix trailers'); return; }
+  const day = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+  const q = (kind, gte, lte, sort) => get(`https://api.themoviedb.org/3/discover/${kind}?api_key=${key}&language=en-US&watch_region=PH&with_watch_providers=8&with_watch_monetization_types=flatrate&sort_by=${sort}&${kind === 'movie' ? 'primary_release_date' : 'first_air_date'}.gte=${gte}&${kind === 'movie' ? 'primary_release_date' : 'first_air_date'}.lte=${lte}`, true);
+  const [m, t] = await Promise.all([q('movie', day(60), day(0), 'popularity.desc'), q('tv', day(60), day(0), 'popularity.desc')]);
+  const items = [...m.results.slice(0, 14).map(r => ({ id: 'm' + r.id, title: r.title, date: r.release_date, type: 'Movie', poster: r.poster_path })),
+    ...t.results.slice(0, 14).map(r => ({ id: 't' + r.id, title: r.name, date: r.first_air_date, type: 'Series', poster: r.poster_path }))]
+    .filter(i => i.poster && i.title).map(i => ({ ...i, poster: 'https://image.tmdb.org/t/p/w342' + i.poster }))
+    .sort((a, b) => b.date.localeCompare(a.date));
+  if (!items.length) return;
+  await fs.writeFile(ROOT + 'data/netflix.json', JSON.stringify({ updated: new Date().toISOString(), source: 'TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.', items }));
+  console.log('Netflix: ' + items.length);
 }
 try { await updateNetflix(); } catch (e) { console.log('Netflix FAIL: ' + e.message); }
 
