@@ -31,6 +31,7 @@ jobs:
         env:
           ITAD_KEY: ${{ secrets.ITAD_KEY }}
           YOUTUBE_KEY: ${{ secrets.YOUTUBE_KEY }}
+          TMDB_KEY: ${{ secrets.TMDB_KEY }}
       - name: Save new data
         run: |
           git config user.name "wired-bot"

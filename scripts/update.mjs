@@ -367,6 +367,35 @@ await fs.mkdir(ROOT + 'data', { recursive: true });
 await fs.writeFile(ROOT + 'data/news.json', JSON.stringify({ updated: now, next: nextRun(), regions, fuel, nba }));
 await fs.writeFile(ROOT + 'data/status.json', JSON.stringify({ updated: now, next: nextRun() }));
 
+// ---- Movies (optional): with a free TMDB key (repo secret TMDB_KEY) the lists get real posters,
+// trailers and cast. Without a key, data/movies.json is left as curated. ----
+async function updateMovies() {
+  const key = process.env.TMDB_KEY; if (!key) { console.log('Movies: no TMDB_KEY, keeping data/movies.json'); return; }
+  const file = ROOT + 'data/movies.json', cur = JSON.parse(await fs.readFile(file, 'utf8'));
+  const api = (p, q = '') => get(`https://api.themoviedb.org/3${p}?api_key=${key}&language=en-US${q}`, true);
+  const norm = t => t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const old = new Map(cur.movies.map(m => [norm(m.title), m]));
+  const today = new Date().toISOString().slice(0, 10), seen = new Set(), out = [];
+  const [np, up] = await Promise.all([api('/movie/now_playing', '&region=PH'), api('/movie/upcoming', '&region=PH')]);
+  for (const [list, status] of [[np.results, 'now'], [up.results, 'soon']]) {
+    for (const r of list.slice(0, 16)) {
+      if (seen.has(norm(r.title)) || (status === 'soon' && r.release_date < today)) continue;
+      seen.add(norm(r.title));
+      const d = await api('/movie/' + r.id, '&append_to_response=videos,credits'), o = old.get(norm(r.title)) || {};
+      const vids = (d.videos?.results || []).filter(v => v.site === 'YouTube' && v.type === 'Trailer');
+      out.push({ id: o.id || 'tmdb-' + r.id, title: r.title, genre: (d.genres || []).map(g => g.name).slice(0, 2).join(' · ') || o.genre || '',
+        overview: d.overview || o.overview || '', cast: (d.credits?.cast || []).slice(0, 4).map(c => c.name).join(', ') || o.cast || '',
+        status, date: status === 'soon' ? r.release_date : null, poster: d.poster_path ? 'https://image.tmdb.org/t/p/w500' + d.poster_path : o.poster || '',
+        trailer: (vids.find(v => v.official) || vids[0])?.key || o.trailer || '' });
+    }
+  }
+  // Curated films TMDB does not list (for example festival entries) stay while they are still to come.
+  for (const m of cur.movies) if (!seen.has(norm(m.title)) && m.status === 'soon' && m.date >= today) out.push(m);
+  if (out.length) await fs.writeFile(file, JSON.stringify({ updated: new Date().toISOString(), source: 'TMDB and GMA News listings. This product uses the TMDB API but is not endorsed or certified by TMDB.', movies: out }, null, 1));
+  console.log('Movies: ' + out.length);
+}
+try { await updateMovies(); } catch (e) { console.log('Movies FAIL: ' + e.message); }
+
 // ---- Steam sales (store prices for the chosen country) ----
 const cc = src.steam?.country || 'ph';
 try {
