@@ -1,5 +1,5 @@
 // Wired updater: reads sources.json, fetches every feed and
-// writes data/news.json, data/status.json and data/trailers.json. Runs on GitHub Actions 4x a day.
+// writes data/news.json, data/status.json, data/trailers.json and the Games files (see games.mjs). Runs on GitHub Actions 4x a day.
 import fs from 'node:fs/promises';
 import { execFile } from 'node:child_process';
 
@@ -434,5 +434,9 @@ async function updateTrailers() {
   await fs.writeFile(file, JSON.stringify({ updated: new Date().toISOString(), channels: ids, trailers }));
 }
 try { await updateTrailers(); } catch (e) { console.log('Trailers FAIL: ' + e.message); }
+
+// ---- Games tab: official Steam store data for the Philippines (prices in pesos only) ----
+try { const { updateGames } = await import('./games.mjs'); console.log('Games: ' + await updateGames(ROOT, { sales: src.steamSales, probe: true })); }
+catch (e) { console.log('Games FAIL: ' + e.message); }
 
 console.log(report.join('\n'));
