@@ -163,7 +163,15 @@ button.sr{width:100%;text-align:left;padding:0}.sr+.sr{margin-top:4px}
 .marts{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}.marts a{display:block;padding:5px 0;font-size:14px;color:var(--body);text-decoration:none}.marts a:hover{text-decoration:underline}.marts small{color:var(--muted)}
 .mmod .x{position:absolute;top:10px;right:10px}.modal.mvm{position:relative}
 .mnote{font-size:12px;color:var(--muted);margin-top:18px}
-.trg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;margin-bottom:24px;align-items:start}.mp.tp{aspect-ratio:16/9;display:block;padding:0}.mp.tp:after{content:'';position:absolute;inset:0;margin:auto;width:44px;height:44px;opacity:.6;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 52'%3E%3Cpath fill='%23fff' fill-rule='evenodd' d='M26 0a26 26 0 1 0 0 52a26 26 0 1 0 0-52zM20 15.5L38 26L20 36.5z'/%3E%3C/svg%3E") center/contain no-repeat}.mrow.tt{align-items:flex-start}.mrow.tt .th{width:80px;height:45px}
+.trg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;margin-bottom:24px;align-items:start}.mp.tp{aspect-ratio:16/9;display:block;padding:0}.mp.tp:after{content:'';position:absolute;inset:0;margin:auto;width:22px;height:22px;opacity:.25;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 52'%3E%3Cpath fill='%23fff' fill-rule='evenodd' d='M26 0a26 26 0 1 0 0 52a26 26 0 1 0 0-52zM20 15.5L38 26L20 36.5z'/%3E%3C/svg%3E") center/contain no-repeat}.mgrid.t2{grid-template-columns:repeat(2,1fr);gap:18px;margin-bottom:8px}.mgrid.t3{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.hero{position:relative;aspect-ratio:21/9;border-radius:14px;overflow:hidden;border:1px solid var(--line);cursor:pointer;margin:6px 0 18px;background:#1D222C}.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .4s}.hero:hover img{transform:scale(1.03)}
+.hero:after{content:'';position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;opacity:.25;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 52'%3E%3Cpath fill='%23fff' fill-rule='evenodd' d='M26 0a26 26 0 1 0 0 52a26 26 0 1 0 0-52zM20 15.5L38 26L20 36.5z'/%3E%3C/svg%3E") center/contain no-repeat}
+.hv{position:absolute;inset:auto 0 0 0;padding:60px 26px 22px;background:linear-gradient(transparent,#0F1115ee);display:flex;flex-direction:column;gap:6px}.hv h3{font:700 clamp(24px,3vw,38px)/1.1 var(--serif);color:var(--amber)}
+.tc .tp{aspect-ratio:16/9}.kd{position:absolute;left:8px;bottom:8px;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:#000a;color:#fff;border-radius:4px;padding:2px 7px}.nw{position:absolute;right:8px;top:8px;font-size:10px;font-weight:700;background:var(--amber);color:#1A1306;border-radius:4px;padding:2px 6px}
+.tc .mt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.tc:hover .mt{color:var(--amber)}
+.mhead{margin-top:26px}.mhead h2{display:flex;align-items:center;gap:10px}.mhead h2:before{content:'';width:4px;height:22px;background:var(--amber);border-radius:2px}
+.nfr{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,260px);gap:14px;overflow-x:auto;padding-bottom:8px;scrollbar-width:thin;scrollbar-color:#2B3140 transparent}.nf{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;text-decoration:none;color:inherit;display:block}.nf:hover{border-color:#E50914}.nfi{aspect-ratio:16/9;background:linear-gradient(135deg,#3a0a0e,#14090a)}.nfi img{width:100%;height:100%;object-fit:cover;display:block}.nft{padding:10px 12px}.nft b{font:600 14px/1.3 var(--sans);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.nft small{color:var(--muted);font-size:11px}
+.mrow.tt{align-items:flex-start}.mrow.tt .th{width:80px;height:45px}
 @media(max-width:640px){.mfeat,.mmod{grid-template-columns:1fr}.mfeat .mp,.mmod .mp{max-width:200px}}
 </style>
 </head>
@@ -192,7 +200,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const safe=u=>typeof u==='string'&&u.startsWith('https://')?u:'';
 const store={get(k,d){try{const v=localStorage.getItem('wired.'+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem('wired.'+k,JSON.stringify(v))}catch{}}};
-const VERSION=15; // keep equal to the number in sw.js CACHE
+const VERSION=16; // keep equal to the number in sw.js CACHE
 const TOPICS=[['Politics','Politics and Government','politics'],['Business','Business and Economy','business'],['Tech','Tech and Science','tech'],['Entertainment','Entertainment and Sports','ent']];
 const topicOf=c=>c==='Sports'?'Entertainment':c;
 const tcolor=c=>{const t=TOPICS.find(t=>t[0]===topicOf(c));return `var(--${t?t[2]:'gen'})`};
@@ -202,7 +210,7 @@ const isShort=i=>/youtube\.com\/shorts\//.test(i.link);
 // A story that is itself a YouTube video opens the player; an article with a video keeps its headline link.
 const isVid=i=>YT.test(i.link)&&!!i.yt;
 const ready=l=>{for(const i of l){if(!i.yt)i.yt=(String(i.link).match(YT)||[])[1]||'';if(i.emb===0)i.yt=''}return l};
-const S={tab:'news',movies:[],trailers:[],region:store.get('region','PH')==='World'?'World':'PH',topic:'All',view:'feed',q:'',news:null,saved:ready(store.get('saved',[])),hide:store.get('hide',[]),err:'',cur:-1};
+const S={tab:'news',movies:[],trailers:[],netflix:[],region:store.get('region','PH')==='World'?'World':'PH',topic:'All',view:'feed',q:'',news:null,saved:ready(store.get('saved',[])),hide:store.get('hide',[]),err:'',cur:-1};
 const PH_TZ='Asia/Manila';
 const all=()=>S.news?[...(S.news.regions.PH||[]),...(S.news.regions.World||[])]:[];
 const byId=id=>all().find(i=>i.id===id)||S.saved.find(i=>i.id===id);
@@ -386,11 +394,20 @@ function play(i){
 }
 
 // ---- Movies tab: latest trailers from the studios' YouTube channels (data/trailers.json) ----
-const tcard=(t,big)=>`<button class="mv${big?' bigt':''}" data-act="trail" data-id="${esc(t.yt)}"><div class="mp tp"><img src="https://i.ytimg.com/vi/${esc(t.yt)}/${big?'maxresdefault':'hqdefault'}.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${esc(t.yt)}/hqdefault.jpg'"></div><div class="mt">${esc(t.title)}</div><div class="md">${esc(t.channel)} · ${esc(relShort(t.time))}</div></button>`;
+const clean=t=>t.replace(/\s*[|\-–—:]\s*(official|final|new|teaser|trailer|clip|first look|big game|super bowl|sneak peek)\b.*$/i,'').replace(/\s*\((?:19|20)\d\d\)\s*$/,'').trim()||t;
+const kind=t=>/teaser/i.test(t)?'Teaser':/clip/i.test(t)?'Clip':/final trailer/i.test(t)?'Final trailer':'Trailer';
+const fresh2=t=>Date.now()-Date.parse(t.time)<2*864e5;
+const tthumb=(t,q)=>`https://i.ytimg.com/vi/${esc(t.yt)}/${q}.jpg`;
+const tcard=(t)=>`<button class="mv tc" data-act="trail" data-id="${esc(t.yt)}"><div class="mp tp"><img src="${tthumb(t,'hqdefault')}" alt="" loading="lazy" onerror="this.remove()"><span class="kd">${kind(t.title)}</span>${fresh2(t)?'<span class="nw">NEW</span>':''}</div><div class="mt">${esc(clean(t.title))}</div><div class="md">${esc(t.channel)} · ${esc(relShort(t.time))}</div></button>`;
+const ncard=i=>`<a class="nf" href="${esc(safe(i.link))}" target="_blank" rel="noopener"><div class="nfi">${safe(i.img)?`<img src="${esc(safe(i.img))}" alt="" loading="lazy" onerror="this.remove()">`:''}</div><div class="nft"><b>${esc(i.title)}</b><small>What's on Netflix · ${esc(relShort(i.time))}</small></div></a>`;
 function movieFeed(){
   const l=S.trailers;if(!l.length)return '<div class="empty">No trailers yet. They load with the next update.</div>';
-  return `<div class="mhead"><h2>Movie trailers</h2><span class="msub">Warner Bros., Paramount, Disney, Sony, Universal, IGN and more</span></div>
-  <div class="mgrid t3">${l.map((t,i)=>tcard(t,false)).join('')}</div>`;
+  const hero=l[0],pair=l.slice(1,3),rest=l.slice(3);
+  const sec=(h,s,body)=>`<div class="mhead"><h2>${h}</h2><span class="msub">${s}</span></div>${body}`;
+  return `<div class="hero" data-act="trail" data-id="${esc(hero.yt)}" role="button" tabindex="0"><img src="${tthumb(hero,'maxresdefault')}" alt="" onerror="this.onerror=null;this.src='${tthumb(hero,'hqdefault')}'"><div class="hv"><span class="mtag">JUST DROPPED · ${esc(kind(hero.title)).toUpperCase()}</span><h3>${esc(clean(hero.title))}</h3><span class="msub">${esc(hero.channel)} · ${esc(relShort(hero.time))}</span></div></div>
+  <div class="mgrid t2">${pair.map(tcard).join('')}</div>
+  ${S.netflix.length?sec("What's on Netflix",'New arrivals and news, from whats-on-netflix.com',`<div class="nfr">${S.netflix.slice(0,8).map(ncard).join('')}</div>`):''}
+  ${sec('More trailers',l.length+' from the studios\' YouTube channels',`<div class="mgrid t3">${rest.map(tcard).join('')}</div>`)}`;
 }
 const movieNews=()=>items().filter(i=>/\b(movies?|films?|cinemas?|mmff|trailer|box office|film festival)\b/i.test(i.title)).slice(0,8);
 function moviePanel(){
@@ -434,6 +451,7 @@ async function load(){
   try{const r=await fetch('data/news.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;S.news=await r.json();Object.values(S.news.regions).forEach(ready);S.err=''}
   catch{ok=false;S.err=S.news?'':'Couldn’t load stories. Check your connection and reload.'}
   try{const r=await fetch('data/trailers.json?t='+Date.now(),{cache:'no-store'});if(r.ok)S.trailers=(await r.json()).trailers||[]}catch{}
+  try{const r=await fetch('data/netflix.json?t='+Date.now(),{cache:'no-store'});if(r.ok)S.netflix=(await r.json()).items||[]}catch{}
   $('#fresh').hidden=true;render();return ok;
 }
 // Every 3 minutes, ask for the tiny status file. New stories load by themselves at the top of the

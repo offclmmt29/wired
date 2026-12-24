@@ -97,7 +97,7 @@ async function readFeed(s, region) {
       category: s.category || (region === 'Gaming' ? 'Gaming' : guessCat(title + ' ' + strip(desc).slice(0, 200))),
       excerpt: excerpt(isYT(link) ? videoText(strip(desc)) : strip(desc), title), time: new Date(when).toISOString(), ...m,
     };
-  }).filter(i => i.title && i.link.startsWith('https://') && now - Date.parse(i.time) < MAX_AGE_H * 3600e3);
+  }).filter(i => i.title && i.link.startsWith('https://') && now - Date.parse(i.time) < (s.maxAgeH || MAX_AGE_H) * 3600e3);
 }
 
 const words = t => new Set(t.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, ' ').split(/\s+/).filter(w => w.length > 3));
@@ -412,7 +412,7 @@ async function updateTrailers() {
       const xml = await get('https://www.youtube.com/feeds/videos.xml?channel_id=' + ids[c.handle]);
       for (const b of xml.match(/<entry\b[\s\S]*?<\/entry>/gi) || []) {
         const title = strip(tag(b, 'title')), yt = tag(b, 'yt:videoId'), time = Date.parse(tag(b, 'published'));
-        if (yt && /trailer|teaser|official clip/i.test(title) && !/reaction|breakdown|review/i.test(title) && Date.now() - time < 60 * 864e5)
+        if (yt && /trailer|teaser|official clip/i.test(title) && !/reaction|breakdown|review/i.test(title) && Date.now() - time < 120 * 864e5)
           out.push({ yt, title, channel: c.name, time: new Date(time).toISOString() });
       }
       log.push('ok ' + c.name);
@@ -420,10 +420,24 @@ async function updateTrailers() {
   }));
   console.log('Trailers: ' + log.join('; '));
   if (!out.length) return; // keep the last good list
-  const seen = new Set(), trailers = out.sort((a, b) => Date.parse(b.time) - Date.parse(a.time)).filter(t => !seen.has(t.yt) && seen.add(t.yt)).slice(0, 40);
+  out.push(...(old.trailers || []).filter(t => Date.now() - Date.parse(t.time) < 120 * 864e5)); // keep earlier ones so the list grows
+  const seen = new Set(), trailers = out.sort((a, b) => Date.parse(b.time) - Date.parse(a.time)).filter(t => !seen.has(t.yt) && seen.add(t.yt)).slice(0, 150);
   await fs.writeFile(file, JSON.stringify({ updated: new Date().toISOString(), channels: ids, trailers }));
 }
 try { await updateTrailers(); } catch (e) { console.log('Trailers FAIL: ' + e.message); }
+
+// ---- What's on Netflix: headlines from a third-party site (whats-on-netflix.com), linked back to it. ----
+async function updateNetflix() {
+  const f = src.netflix; if (!f) return;
+  const file = ROOT + 'data/netflix.json'; let old = {}; try { old = JSON.parse(await fs.readFile(file, 'utf8')); } catch {}
+  const now = Date.now(), items = (await readFeed(f, 'World')).filter(i => now - Date.parse(i.time) < 21 * 864e5);
+  const seen = new Set(), all = [...items, ...(old.items || [])].filter(i => !seen.has(i.id) && seen.add(i.id) && now - Date.parse(i.time) < 21 * 864e5)
+    .sort((a, b) => Date.parse(b.time) - Date.parse(a.time)).slice(0, 24).map(({ id, title, link, excerpt, time, img }) => ({ id, title, link, excerpt, time, img }));
+  if (!all.length) return;
+  await fs.writeFile(file, JSON.stringify({ updated: new Date().toISOString(), items: all }));
+  console.log('Netflix: ' + all.length);
+}
+try { await updateNetflix(); } catch (e) { console.log('Netflix FAIL: ' + e.message); }
 
 // ---- Steam sales (store prices for the chosen country) ----
 const cc = src.steam?.country || 'ph';
