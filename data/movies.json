@@ -1,0 +1,171 @@
+{
+ "updated": "2026-12-24T09:00:00Z",
+ "source": "GMA News listings (curated). Posters and trailers are added automatically when a TMDB key is set.",
+ "movies": [
+  {
+   "id": "ebenezer",
+   "title": "Ebenezer",
+   "genre": "Christmas · Fantasy",
+   "overview": "Ebenezer Scrooge is visited by supernatural spirits on Christmas Eve and forced to confront his past.",
+   "cast": "Johnny Depp",
+   "status": "now",
+   "date": null,
+   "poster": "",
+   "trailer": ""
+  },
+  {
+   "id": "above-the-below",
+   "title": "Above the Below",
+   "genre": "Survival Thriller",
+   "overview": "Three astronauts fight for their lives inside a sinking capsule.",
+   "cast": "",
+   "status": "now",
+   "date": null,
+   "poster": "",
+   "trailer": ""
+  },
+  {
+   "id": "ghost-train",
+   "title": "Ghost Train",
+   "genre": "Horror",
+   "overview": "A YouTuber investigates a haunted subway station and its mysterious disappearances.",
+   "cast": "",
+   "status": "now",
+   "date": null,
+   "poster": "",
+   "trailer": ""
+  },
+  {
+   "id": "40-days",
+   "title": "40 Days",
+   "genre": "Family Drama",
+   "overview": "Relatives confront grief, suspicion and long-hidden secrets after their matriarch dies.",
+   "cast": "",
+   "status": "now",
+   "date": null,
+   "poster": "",
+   "trailer": ""
+  },
+  {
+   "id": "henyo",
+   "title": "Henyo",
+   "genre": "Drama",
+   "overview": "A 14-year-old girl with autism joins a TV game show to raise money for her grandmother's surgery.",
+   "cast": "",
+   "status": "now",
+   "date": null,
+   "poster": "",
+   "trailer": ""
+  },
+  {
+   "id": "kusinerang-bulag",
+   "title": "Kusinerang Bulag",
+   "genre": "Drama",
+   "overview": "A blind woman and her sisters struggle to rebuild their family restaurant.",
+   "cast": "Arra San Agustin",
+   "status": "now",
+   "date": null,
+   "poster": "",
+   "trailer": ""
+  },
+  {
+   "id": "madoka-walpurgisnacht",
+   "title": "Madoka Magica: Walpurgisnacht: Rising",
+   "genre": "Animated Fantasy",
+   "overview": "Homura Akemi faces a new threat in a rewritten world.",
+   "cast": "",
+   "status": "now",
+   "date": null,
+   "poster": "",
+   "trailer": ""
+  },
+  {
+   "id": "the-greatest-showdown",
+   "title": "The Greatest Showdown",
+   "genre": "MMFF · Comedy",
+   "overview": "Two rival neighbors discover they were scammed into buying the same house and must share it.",
+   "cast": "Vice Ganda, Vic Sotto",
+   "status": "soon",
+   "date": "2026-12-25",
+   "poster": "",
+   "trailer": ""
+  },
+  {
+   "id": "2nd-miracle-in-cell-no-7",
+   "title": "2nd Miracle in Cell No. 7",
+   "genre": "MMFF · Family Drama",
+   "overview": "Lito, a father with an intellectual disability, and his bond with his daughter Angela.",
+   "cast": "Aga Muhlach",
+   "status": "soon",
+   "date": "2026-12-25",
+   "poster": "",
+   "trailer": ""
+  },
+  {
+   "id": "a-perfect-marriage",
+   "title": "A Perfect Marriage",
+   "genre": "MMFF · Drama",
+   "overview": "A couple struggling with infertility are tested when a teenage boy claims to be the husband's son.",
+   "cast": "Kim Chiu, Paulo Avelino",
+   "status": "soon",
+   "date": "2026-12-25",
+   "poster": "",
+   "trailer": ""
+  },
+  {
+   "id": "haunted-carnival",
+   "title": "Haunted Carnival",
+   "genre": "MMFF · Horror",
+   "overview": "A supernatural story set in a mysterious carnival.",
+   "cast": "John Arcilla, James Reid, Julia Barretto, Maricel Soriano",
+   "status": "soon",
+   "date": "2026-12-25",
+   "poster": "",
+   "trailer": ""
+  },
+  {
+   "id": "amir",
+   "title": "Amir",
+   "genre": "MMFF · Fantasy Drama",
+   "overview": "A young boy and his father fight to survive when darkness engulfs their village.",
+   "cast": "Argus Aspiras, Dennis Trillo, Will Ashley, Glaiza de Castro",
+   "status": "soon",
+   "date": "2026-12-25",
+   "poster": "",
+   "trailer": ""
+  },
+  {
+   "id": "los-salvajes-bravos",
+   "title": "Los Salvajes Bravos",
+   "genre": "MMFF · Historical",
+   "overview": "Igorots and other Filipinos brought to Madrid for an 1887 exhibition plot their escape home.",
+   "cast": "Ruru Madrid, Romnick Sarmenta",
+   "status": "soon",
+   "date": "2026-12-25",
+   "poster": "",
+   "trailer": ""
+  },
+  {
+   "id": "little-hope",
+   "title": "Little Hope",
+   "genre": "MMFF · Family Drama",
+   "overview": "A young girl battling cancer hopes to find someone to care for her father after she is gone.",
+   "cast": "Yassi Pressman, Pepe Herrera",
+   "status": "soon",
+   "date": "2026-12-25",
+   "poster": "",
+   "trailer": ""
+  },
+  {
+   "id": "seeds-of-peace",
+   "title": "Seeds of Peace",
+   "genre": "MMFF · Biographical",
+   "overview": "The life of Fr. Rhoel Gallardo, CMF, a missionary who worked for peace between Christians and Muslims in Basilan.",
+   "cast": "Zaijian Jaranilla, Angelie Sanoy, Elora Espano",
+   "status": "soon",
+   "date": "2026-12-25",
+   "poster": "",
+   "trailer": ""
+  }
+ ]
+}
