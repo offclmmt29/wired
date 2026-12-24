@@ -145,7 +145,7 @@ button.sr{width:100%;text-align:left;padding:0}.sr+.sr{margin-top:4px}
  
 }
 @media (max-width:640px){.seg button{padding:0 11px}.topr{flex-wrap:wrap;gap:8px}.upd{flex-basis:100%;text-align:left}.card:not(.slim){display:grid;grid-template-columns:116px minmax(0,1fr)}.card:not(.slim) .ph{aspect-ratio:auto;height:100%;min-height:92px}.card:not(.slim) .ph img{position:absolute;inset:0}.card h3{font-size:16px}.card:not(.slim) .cap{display:none}.card:not(.slim) .oi,.card:not(.slim) .new{display:none}.card .playb:after{transform:scale(.7)}.card .playb:before{transform:scale(.7)}.lead h3{font-size:22px}kbd{display:none}.btt{right:14px;bottom:14px}}
-.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:18px;align-items:start}
+.mgrid.t3{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:18px;align-items:start}
 .mv{text-align:left;display:block;width:100%}.mp{aspect-ratio:2/3;border-radius:10px;border:1px solid var(--line);overflow:hidden;position:relative;display:flex;align-items:flex-end;padding:12px;background:linear-gradient(160deg,var(--a),var(--b));transition:transform .15s,border-color .15s}
 .mp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.mp b{position:relative;font:700 20px/1.1 var(--serif);text-shadow:0 2px 10px #0008}.mp img~b{display:none}
 .mv:hover .mp{transform:translateY(-3px);border-color:var(--amber)}
@@ -192,7 +192,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const safe=u=>typeof u==='string'&&u.startsWith('https://')?u:'';
 const store={get(k,d){try{const v=localStorage.getItem('wired.'+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem('wired.'+k,JSON.stringify(v))}catch{}}};
-const VERSION=14; // keep equal to the number in sw.js CACHE
+const VERSION=15; // keep equal to the number in sw.js CACHE
 const TOPICS=[['Politics','Politics and Government','politics'],['Business','Business and Economy','business'],['Tech','Tech and Science','tech'],['Entertainment','Entertainment and Sports','ent']];
 const topicOf=c=>c==='Sports'?'Entertainment':c;
 const tcolor=c=>{const t=TOPICS.find(t=>t[0]===topicOf(c));return `var(--${t?t[2]:'gen'})`};
@@ -385,41 +385,17 @@ function play(i){
   $('#modal').classList.add('vm');if(isShort(i))$('#modal').classList.add('tall');$('#modal .x').focus();
 }
 
-// ---- Movies tab ----
-const hue=t=>{let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))%360;return h};
-const mcol=m=>`--a:hsl(${hue(m.title)} 45% 28%);--b:hsl(${(hue(m.title)+40)%360} 50% 9%)`;
-const mimg=m=>safe(m.poster)?`<img src="${esc(safe(m.poster))}" alt="" loading="lazy" onerror="this.remove()">`:'';
-const mdate=m=>m.status==='now'?'Now showing':m.date?'Opens '+new Date(m.date+'T00:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'}):'Coming soon';
-const mposter=(m,tag)=>`<div class="mp" style="${mcol(m)}">${tag?`<em>${tag}</em>`:''}${mimg(m)}<b>${esc(m.title)}</b></div>`;
-const mcard=m=>`<button class="mv" data-act="movie" data-id="${esc(m.id)}">${mposter(m,m.genre.startsWith('MMFF')&&m.status==='soon'?'MMFF':'')}<div class="mt">${esc(m.title)}</div><div class="md">${esc(mdate(m))} · ${esc(m.overview)}</div></button>`;
-const mtrail=m=>m.trailer||(S.trailers.find(t=>t.title.toLowerCase().includes(m.title.toLowerCase()))||{}).yt||'';
-const mlist=st=>S.movies.filter(m=>m.status===st).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
-const tth=t=>`<button class="mrow tt" data-act="trail" data-id="${esc(t.yt)}"><span class="th"><img src="https://i.ytimg.com/vi/${esc(t.yt)}/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"></span><span>${esc(t.title)}<small>${esc(t.channel)} · ${esc(relShort(t.time))}</small></span></button>`;
-const trailRail=()=>S.trailers.length?`<div class="mhead"><h2>Latest trailers</h2><span class="msub">From the studios' YouTube channels</span></div><div class="trg">${S.trailers.slice(0,8).map(t=>`<button class="mv" data-act="trail" data-id="${esc(t.yt)}"><div class="mp tp"><img src="https://i.ytimg.com/vi/${esc(t.yt)}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"></div><div class="mt">${esc(t.title)}</div><div class="md">${esc(t.channel)} · ${esc(relShort(t.time))}</div></button>`).join('')}</div>`:'';
+// ---- Movies tab: latest trailers from the studios' YouTube channels (data/trailers.json) ----
+const tcard=(t,big)=>`<button class="mv${big?' bigt':''}" data-act="trail" data-id="${esc(t.yt)}"><div class="mp tp"><img src="https://i.ytimg.com/vi/${esc(t.yt)}/${big?'maxresdefault':'hqdefault'}.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${esc(t.yt)}/hqdefault.jpg'"></div><div class="mt">${esc(t.title)}</div><div class="md">${esc(t.channel)} · ${esc(relShort(t.time))}</div></button>`;
 function movieFeed(){
-  const sec=S.mset==='soon'?'soon':'now',l=mlist(sec),f=S.movies.find(mtrail)||mlist('now')[0]||l[0];
-  if(!S.movies.length)return '<div class="empty">No movie listings yet.</div>';
-  const seg=(v,t)=>`<button class="pill" data-act="mset" data-v="${v}" aria-pressed="${sec===v}">${t}</button>`;
-  return `${f?`<button class="mfeat" data-act="movie" data-id="${esc(f.id)}">${mposter(f)}<div class="tx"><span class="mtag">FEATURED · ${f.status==='now'?'NOW SHOWING':'COMING SOON'}</span><h3>${esc(f.title)}</h3><div class="msub">${esc(f.genre)}${f.cast?' · '+esc(f.cast):''}</div><p style="color:var(--body)">${esc(f.overview)}</p><span class="msub">${mtrail(f)?'Watch trailer':'Details'}</span></div></button>`:''}
-  ${trailRail()}
-  <div class="mhead"><h2>${sec==='now'?'Now showing':'Coming soon'}</h2><div style="display:flex;gap:8px">${seg('now','Now showing')}${seg('soon','Coming soon')}</div></div>
-  ${l.length?`<div class="mgrid">${l.map(mcard).join('')}</div>`:'<div class="empty">Nothing listed here yet.</div>'}
-  <p class="mnote">Listings: ${esc(S.mdata?.source||'')}</p>`;
+  const l=S.trailers;if(!l.length)return '<div class="empty">No trailers yet. They load with the next update.</div>';
+  return `<div class="mhead"><h2>Movie trailers</h2><span class="msub">Warner Bros., Paramount, Disney, Sony, Universal, IGN and more</span></div>
+  <div class="mgrid t3">${l.map((t,i)=>tcard(t,false)).join('')}</div>`;
 }
-const movieNews=()=>items().filter(i=>/\b(movies?|films?|cinemas?|mmff|trailer|box office|film festival)\b/i.test(i.title)).slice(0,6);
+const movieNews=()=>items().filter(i=>/\b(movies?|films?|cinemas?|mmff|trailer|box office|film festival)\b/i.test(i.title)).slice(0,8);
 function moviePanel(){
-  const nx=mlist('soon').slice(0,5),tr=S.trailers.slice(0,4),nw=movieNews();
-  $('#panel').innerHTML=`<section class="pbox"><h4>Opening next</h4>${nx.length?nx.map(m=>`<button class="mrow" data-act="movie" data-id="${esc(m.id)}"><span>${esc(m.title)}</span><span class="d">${esc(mdate(m).replace('Opens ',''))}</span></button>`).join(''):'<div class="msub">Nothing listed yet.</div>'}</section>
-  <section class="pbox"><h4>Movie news</h4>${nw.length?nw.map(i=>`<a class="mrow" ${pl(i)}href="${esc(safe(i.link))}" target="_blank" rel="noopener"><span class="th">${safe(i.img)?img(i):''}</span><span>${esc(i.title)}<small>${esc(i.source)} · ${esc(relShort(i.time))}</small></span></a>`).join(''):'<div class="msub">No movie stories right now.</div>'}</section>
-  ${tr.length?`<section class="pbox"><h4>New trailers</h4>${tr.map(tth).join('')}</section>`:''}`;
-}
-function movieModal(m){
-  const t=m.title.toLowerCase(),arts=all().filter(i=>i.title.toLowerCase().includes(t)).slice(0,3);
-  const yq='https://www.youtube.com/results?search_query='+encodeURIComponent(m.title+' official trailer');
-  const mt_=mtrail(m),vid=mt_?`<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(mt_)}?autoplay=1&playsinline=1&rel=0" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(m.title)} trailer"></iframe></div>`:'';
-  modal(`<div class="mmod">${vid}${mposter(m)}<div><h3>${esc(m.title)}</h3><div class="msub">${esc(m.genre)} · ${esc(mdate(m))}</div><p>${esc(m.overview)}</p>${m.cast?`<p class="msub">Cast: ${esc(m.cast)}</p>`:''}<p>${mt_?'':`<a href="${yq}" target="_blank" rel="noopener" style="color:var(--amber)">Search the trailer on YouTube</a>`}</p>
-  <div class="marts"><h4 class="msub">Articles about this movie</h4>${arts.length?arts.map(i=>`<a href="${esc(safe(i.link))}" target="_blank" rel="noopener">${esc(i.title)} <small>· ${esc(i.source)}</small></a>`).join(''):'<div class="msub">No articles found yet.</div>'}</div></div><button class="x" data-act="close" aria-label="Close">×</button></div>`);
-  $('#modal').classList.add('mvm');$('#modal .x').focus();
+  const nw=movieNews();
+  $('#panel').innerHTML=`<section class="pbox"><h4>Movie news</h4>${nw.length?nw.map(i=>`<a class="mrow" ${pl(i)}href="${esc(safe(i.link))}" target="_blank" rel="noopener"><span class="th">${safe(i.img)?img(i):''}</span><span>${esc(i.title)}<small>${esc(i.source)} · ${esc(relShort(i.time))}</small></span></a>`).join(''):'<div class="msub">No movie stories right now.</div>'}</section>`;
 }
 const go=(patch)=>{Object.assign(S,patch,{cur:-1});render();scrollTo(0,0)};
 document.addEventListener('click',e=>{
@@ -427,9 +403,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,v=b.dataset.v;
   if(a==='tab'){q.value='';S.q='';go({tab:v,view:'feed'})}
-  else if(a==='movie'){S.from=b;const m=S.movies.find(x=>x.id===b.dataset.id);if(m)movieModal(m)}
   else if(a==='trail'){S.from=b;const t=S.trailers.find(x=>x.yt===b.dataset.id);if(t)play({yt:t.yt,title:t.title,source:t.channel,time:t.time,link:'https://www.youtube.com/watch?v='+t.yt})}
-  else if(a==='mset'){S.mset=v;renderFeed()}
   else if(a==='settings'){S.from=b;settings()}
   else if(a==='close')closeModal();
   else if(a==='fresh'){closeModal();q.value='';S.q='';S.view='feed';load().then(()=>scrollTo(0,0))}
@@ -459,7 +433,6 @@ async function load(){
   let ok=true;
   try{const r=await fetch('data/news.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;S.news=await r.json();Object.values(S.news.regions).forEach(ready);S.err=''}
   catch{ok=false;S.err=S.news?'':'Couldn’t load stories. Check your connection and reload.'}
-  try{const r=await fetch('data/movies.json?t='+Date.now(),{cache:'no-store'});if(r.ok){S.mdata=await r.json();S.movies=S.mdata.movies||[]}}catch{}
   try{const r=await fetch('data/trailers.json?t='+Date.now(),{cache:'no-store'});if(r.ok)S.trailers=(await r.json()).trailers||[]}catch{}
   $('#fresh').hidden=true;render();return ok;
 }
