@@ -1,6 +1,7 @@
 // Wired updater: reads sources.json, fetches every feed and Steam sales,
 // writes data/news.json and data/steam.json. Runs on GitHub Actions 4x a day.
 import fs from 'node:fs/promises';
+import { execFile } from 'node:child_process';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const src = JSON.parse(await fs.readFile(ROOT + 'sources.json', 'utf8'));
@@ -261,6 +262,54 @@ function nextRun(d = new Date()) {
   m.setUTCHours(nh, 0, 0, 0); return new Date(m.getTime() - 8 * 3600e3).toISOString();
 }
 
+// Metro Manila pump prices and weekly changes, from the Department of Energy's own PDF files.
+// Its lists are not in date order, so the newest few files are read and compared by the week printed inside.
+const DOE = 'https://doe.gov.ph/data-and-prices/liquid-fuels/retail-pump-prices/';
+async function doeFiles(page) {
+  const urls = [...new Set([...(await get(DOE + page)).matchAll(/href="(https:\/\/[^"]+\.pdf[^"]*)"/g)].map(m => ent(m[1])))].slice(0, 5);
+  if (!urls.length) throw new Error(`no files listed on ${page}`);
+  const texts = await Promise.all(urls.map(async u => {
+    try { const f = await fetch(u, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(20000) }); return f.ok ? await pdfText(Buffer.from(await f.arrayBuffer())) : ''; } catch { return ''; }
+  }));
+  return texts.map(text => ({ text, ...weekOf(text) })).filter(x => x.start).sort((a, b) => b.start.localeCompare(a.start));
+}
+const pdfText = pdf => new Promise((ok, no) => {
+  const p = execFile('pdftotext', ['-layout', '-', '-'], { maxBuffer: 1e7, timeout: 20000 }, (e, out) => e ? no(e) : ok(out));
+  p.stdin.on('error', () => {}); p.stdin.end(pdf);
+});
+// "For the week of December 15-21, 2026" or "... December 29, 2026 - January 4, 2027"
+function weekOf(text) {
+  const m = text.match(/for the week(?: of)?\s+([a-z]{3,9})\.?\s+(\d{1,2})(?:,?\s*(\d{4}))?\s*(?:-|–|to)\s*([a-z]{3,9}\.?\s+)?(\d{1,2}),?\s*(\d{4})/i);
+  if (!m) return {};
+  const mo = x => ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'].indexOf(x.trim().slice(0, 3).toLowerCase());
+  const a = mo(m[1]), b = m[4] ? mo(m[4]) : a; if (a < 0 || b < 0) return {};
+  const year = m[3] ? +m[3] : +m[6] - (a > b ? 1 : 0);
+  return { start: new Date(Date.UTC(year, a, +m[2])).toISOString().slice(0, 10), end: new Date(Date.UTC(+m[6], b, +m[5])).toISOString().slice(0, 10) };
+}
+function pumpPrices(text) {
+  const table = text.slice(text.search(/PREVAILING RETAIL PRICES/i));
+  const one = name => {
+    const m = table.match(new RegExp(`${name}\\s+([\\d.]+)\\s*-?\\s+([\\d.]+)(?:\\s+([\\d.]+))?[ \\t]*$`, 'mi')); if (!m) return null;
+    const [low, high, common] = [m[1], m[2], m[3]].map(x => x ? +x : null);
+    return low > 20 && high < 250 && low <= high ? { low, high, common } : null;
+  };
+  const gas = one('Gasoline \\(RON ?91\\)'), diesel = one('Diesel');
+  return gas && diesel ? { gas, diesel } : null;
+}
+// Companies file nearly the same change each week, so the most common one is shown.
+function changes(text) {
+  const rows = [...text.matchAll(/[ap]m\s+([+-]?\d{1,2}\.\d{2})\s+([+-]?\d{1,2}\.\d{2})\b|^[^\n]*?\s([+-]?\d{1,2}\.\d{2})\s{2,}([+-]?\d{1,2}\.\d{2})\b/gim)].map(m => [+(m[1] ?? m[3]), +(m[2] ?? m[4])]);
+  const top = i => { const n = {}; for (const x of rows) n[x[i]] = (n[x[i]] || 0) + 1; return +Object.entries(n).sort((a, b) => b[1] - a[1])[0][0]; };
+  return rows.length < 3 ? null : { gas: top(0), diesel: top(1) };
+}
+async function readFuel() {
+  const [prices, moves] = await Promise.all([doeFiles('ncr-pump-prices'), doeFiles('price-adjustments')]);
+  const p = prices.map(x => ({ ...x, v: pumpPrices(x.text) })).find(x => x.v); if (!p) throw new Error('no price table found');
+  if (Date.now() - Date.parse(p.end) > 21 * 864e5) throw new Error('newest prices are from ' + p.start);
+  const c = moves.map(x => ({ ...x, v: changes(x.text) })).find(x => x.v && x.start >= p.start);
+  return { ...p.v, start: p.start, end: p.end, change: c ? { ...c.v, from: c.start } : null, link: DOE + 'ncr-pump-prices', at: new Date().toISOString() };
+}
+
 // NBA results and coming games, from ESPN's public scoreboard. Days there follow US Eastern time.
 async function readNba() {
   const day = n => new Date(Date.now() - 5 * 3600e3 + n * 864e5).toISOString().slice(0, 10).replaceAll('-', '');
@@ -309,10 +358,13 @@ for (const r of ['PH', 'World']) {
   await addLengths(regions[r], prev.regions?.[r] || [], report);
   report.push(`${r}: ${regions[r].filter(i => i.img || i.yt).length} of ${regions[r].length} stories have a picture`);
 }
-const nba = await side('NBA', readNba, prev.nba, 2, report);
+const [fuel, nba] = await Promise.all([
+  side('Fuel prices', readFuel, prev.fuel, 7, report),
+  side('NBA', readNba, prev.nba, 2, report),
+]);
 const now = new Date().toISOString();
 await fs.mkdir(ROOT + 'data', { recursive: true });
-await fs.writeFile(ROOT + 'data/news.json', JSON.stringify({ updated: now, next: nextRun(), regions, nba }));
+await fs.writeFile(ROOT + 'data/news.json', JSON.stringify({ updated: now, next: nextRun(), regions, fuel, nba }));
 await fs.writeFile(ROOT + 'data/status.json', JSON.stringify({ updated: now, next: nextRun() }));
 
 // ---- Steam sales (store prices for the chosen country) ----
