@@ -1,5 +1,5 @@
-// Wired updater: reads sources.json, fetches every feed and Steam sales,
-// writes data/news.json and data/steam.json. Runs on GitHub Actions 4x a day.
+// Wired updater: reads sources.json, fetches every feed and
+// writes data/news.json, data/status.json and data/trailers.json. Runs on GitHub Actions 4x a day.
 import fs from 'node:fs/promises';
 import { execFile } from 'node:child_process';
 
@@ -94,7 +94,7 @@ async function readFeed(s, region) {
     return {
       id: (link || title).replace(/[?#].*$/, '') + (/youtube\.com\/watch/.test(link) ? '?v=' + (link.match(/[?&]v=([\w-]{11})/) || [])[1] : ''), title, link, region,
       source: s.name, site: s.site, order: s.order ?? 99,
-      category: s.category || (region === 'Gaming' ? 'Gaming' : guessCat(title + ' ' + strip(desc).slice(0, 200))),
+      category: s.category || guessCat(title + ' ' + strip(desc).slice(0, 200)),
       excerpt: excerpt(isYT(link) ? videoText(strip(desc)) : strip(desc), title), time: new Date(when).toISOString(), ...m,
     };
   }).filter(i => i.title && i.link.startsWith('https://') && now - Date.parse(i.time) < (s.maxAgeH || MAX_AGE_H) * 3600e3);
@@ -255,10 +255,10 @@ async function addLengths(items, old, report) {
   report.push(`video lengths: ${items.filter(i => i.len).length} of ${items.filter(i => i.yt).length}`);
 }
 
-// Next update by Manila time (UTC+8). A run starts up to about an hour before the time it is for.
+// Next update by Manila time (UTC+8). A scheduled run starts a few minutes before the time it is for.
 function nextRun(d = new Date()) {
   const m = new Date(d.getTime() + 8 * 3600e3), h = m.getUTCHours() + m.getUTCMinutes() / 60;
-  const nh = [7, 12, 19, 24, 31].find(x => x > h + 1.1);
+  const nh = [7, 12, 19, 24, 31].find(x => x > h + 0.1);
   m.setUTCHours(nh, 0, 0, 0); return new Date(m.getTime() - 8 * 3600e3).toISOString();
 }
 
@@ -337,7 +337,7 @@ const seen = new Set(Object.values(prev.regions || {}).flat().map(i => i.id));
 const prevNew = new Set(Object.values(prev.regions || {}).flat().filter(i => i.isNew).map(i => i.id));
 
 const report = [], regions = {};
-for (const region of ['PH', 'World', 'Gaming']) {
+for (const region of ['PH', 'World']) {
   const all = [];
   await Promise.all((src[region] || []).map(async s => {
     try { const r = await readFeed(s, region); all.push(...r); report.push(`ok   ${region} ${s.name}: ${r.length}`); }
@@ -434,69 +434,5 @@ async function updateTrailers() {
   await fs.writeFile(file, JSON.stringify({ updated: new Date().toISOString(), channels: ids, trailers }));
 }
 try { await updateTrailers(); } catch (e) { console.log('Trailers FAIL: ' + e.message); }
-
-// ---- What's new on Netflix: titles and posters. With a free TMDB key (repo secret TMDB_KEY) this lists what
-// is streaming on Netflix in the Philippines and came out in the last 60 days. Without a key the app falls back to
-// Netflix's own YouTube trailers. ----
-async function updateNetflix() {
-  const key = process.env.TMDB_KEY; if (!key) { console.log('Netflix: no TMDB_KEY, app uses Netflix trailers'); return; }
-  const day = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
-  const q = (kind, gte, lte, sort) => get(`https://api.themoviedb.org/3/discover/${kind}?api_key=${key}&language=en-US&watch_region=PH&with_watch_providers=8&with_watch_monetization_types=flatrate&sort_by=${sort}&${kind === 'movie' ? 'primary_release_date' : 'first_air_date'}.gte=${gte}&${kind === 'movie' ? 'primary_release_date' : 'first_air_date'}.lte=${lte}`, true);
-  const [m, t] = await Promise.all([q('movie', day(60), day(0), 'popularity.desc'), q('tv', day(60), day(0), 'popularity.desc')]);
-  const items = [...m.results.slice(0, 14).map(r => ({ id: 'm' + r.id, title: r.title, date: r.release_date, type: 'Movie', poster: r.poster_path })),
-    ...t.results.slice(0, 14).map(r => ({ id: 't' + r.id, title: r.name, date: r.first_air_date, type: 'Series', poster: r.poster_path }))]
-    .filter(i => i.poster && i.title).map(i => ({ ...i, poster: 'https://image.tmdb.org/t/p/w342' + i.poster }))
-    .sort((a, b) => b.date.localeCompare(a.date));
-  if (!items.length) return;
-  await fs.writeFile(ROOT + 'data/netflix.json', JSON.stringify({ updated: new Date().toISOString(), source: 'TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.', items }));
-  console.log('Netflix: ' + items.length);
-}
-try { await updateNetflix(); } catch (e) { console.log('Netflix FAIL: ' + e.message); }
-
-// ---- Steam sales (store prices for the chosen country) ----
-const cc = src.steam?.country || 'ph';
-try {
-  const fc = await get(`https://store.steampowered.com/api/featuredcategories?cc=${cc}&l=english`, true);
-  const pool = new Map();
-  for (const k of ['specials', 'top_sellers', 'new_releases']) for (const g of fc[k]?.items || []) if (g.discounted && g.discount_percent > 0) pool.set(g.id, g);
-  let wish = new Set();
-  if (src.steam?.steamId) {
-    try {
-      const w = await get(`https://api.steampowered.com/IWishlistService/GetWishlist/v1/?steamid=${src.steam.steamId}`, true);
-      wish = new Set((w.response?.items || []).map(i => i.appid));
-      const ids = [...wish].slice(0, 100);
-      for (let i = 0; i < ids.length; i += 1) {
-        try {
-          const d = await get(`https://store.steampowered.com/api/appdetails?appids=${ids[i]}&cc=${cc}&filters=basic,price_overview`, true);
-          const a = d[ids[i]]?.data; const p = a?.price_overview;
-          if (p && p.discount_percent > 0) pool.set(ids[i], { id: ids[i], name: a.name, discount_percent: p.discount_percent, original_price: p.initial, final_price: p.final, currency: p.currency, large_capsule_image: a.header_image, type: 0 });
-        } catch {}
-        await new Promise(r => setTimeout(r, 400));
-      }
-    } catch (e) { report.push('FAIL Steam wishlist: ' + e.message); }
-  }
-  const games = [...pool.values()].map(g => ({
-    id: g.id, name: g.name, pct: g.discount_percent, was: g.original_price / 100, now: g.final_price / 100,
-    currency: g.currency || 'PHP', img: g.large_capsule_image || g.header_image || '',
-    ends: g.discount_expiration ? new Date(g.discount_expiration * 1000).toISOString() : '',
-    link: `https://store.steampowered.com/${g.type === 1 ? 'sub' : 'app'}/${g.id}/`, wish: wish.has(g.id), lowest: false,
-  }));
-  // Optional: IsThereAnyDeal key (repo secret ITAD_KEY) marks "lowest price ever"
-  const key = process.env.ITAD_KEY;
-  if (key && games.length) {
-    try {
-      const look = await fetch(`https://api.isthereanydeal.com/lookup/id/shop/61/v1?key=${key}`, { method: 'POST', body: JSON.stringify(games.map(g => 'app/' + g.id)) }).then(r => r.json());
-      const ids = Object.values(look).filter(Boolean);
-      const lows = await fetch(`https://api.isthereanydeal.com/games/historylow/v1?key=${key}&country=${cc.toUpperCase()}`, { method: 'POST', body: JSON.stringify(ids) }).then(r => r.json());
-      const lowBy = new Map(lows.map(l => [l.id, l.low?.price?.amount]));
-      for (const g of games) { const id = look['app/' + g.id]; const low = lowBy.get(id); if (low != null && g.now <= low + 0.01) g.lowest = true; }
-    } catch (e) { report.push('FAIL IsThereAnyDeal: ' + e.message); }
-  }
-  games.sort((a, b) => b.pct - a.pct);
-  await fs.writeFile(ROOT + 'data/steam.json', JSON.stringify({ updated: now, country: cc, games }));
-  report.push(`ok   Steam: ${games.length} games on sale`);
-} catch (e) { report.push('FAIL Steam: ' + e.message); }
-
-
 
 console.log(report.join('\n'));

@@ -1,12 +1,12 @@
 name: Update news
 on:
   schedule:
-    # For 7 AM, 12 noon, 7 PM and 12 midnight Manila time (UTC+8). GitHub usually starts
-    # these 30 to 50 minutes late, so each one is set about an hour early.
-    - cron: '5 22 * * *'
-    - cron: '5 3 * * *'
-    - cron: '5 10 * * *'
-    - cron: '5 15 * * *'
+    # For 7 AM, 12 noon, 7 PM and 12 midnight Manila time (UTC+8). GitHub starts these
+    # up to 2 hours late, so each is set 2 h 25 min early and the "wait" job holds until the time.
+    - cron: '35 20 * * *'
+    - cron: '35 1 * * *'
+    - cron: '35 8 * * *'
+    - cron: '35 13 * * *'
   workflow_dispatch:
   push:
     paths-ignore: ['data/**']
@@ -15,12 +15,28 @@ permissions:
   contents: write
   pages: write
   id-token: write
-concurrency: { group: update, cancel-in-progress: false }
 jobs:
+  wait:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    steps:
+      - name: Wait until 2 minutes before the update time
+        run: |
+          now=$(date -u +%s); day=$((now - now % 86400)); left=999999
+          for h in 4 11 16 23 28; do d=$((day + h * 3600 - 120 - now)); if [ $d -ge 0 ] && [ $d -lt $left ]; then left=$d; fi; done
+          # further away than this means the run started after its time: update right away
+          if [ $left -le 9600 ]; then echo "Waiting $left seconds"; sleep $left; fi
   update:
+    needs: wait
+    if: ${{ !cancelled() && (needs.wait.result == 'success' || needs.wait.result == 'skipped') }}
+    # on this job only, so a waiting run never holds up a release
+    concurrency: { group: update, cancel-in-progress: false }
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        # the newest commit: the app may have been released while this run was waiting
+        with: { ref: '${{ github.ref_name }}' }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - name: Install the PDF reader for fuel prices
@@ -29,7 +45,6 @@ jobs:
         timeout-minutes: 3
       - run: node scripts/update.mjs
         env:
-          ITAD_KEY: ${{ secrets.ITAD_KEY }}
           YOUTUBE_KEY: ${{ secrets.YOUTUBE_KEY }}
           TMDB_KEY: ${{ secrets.TMDB_KEY }}
       - name: Save new data

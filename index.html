@@ -172,6 +172,7 @@ button.sr{width:100%;text-align:left;padding:0}.sr+.sr{margin-top:4px}
 .vc:hover{border-color:var(--amber)}
 .vc .thumb{position:relative;aspect-ratio:16/9;background:#1D222C;display:block;width:100%;flex:none;overflow:hidden}
 .vc .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.vc:not(.xl) .thumb img{position:absolute;left:0;top:-16.67%;height:133.34%}
 .vc .thumb:after{content:"";position:absolute;inset:0;margin:auto;width:26px;height:26px;opacity:.25;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 52'%3E%3Cpath fill='%23fff' fill-rule='evenodd' d='M26 0a26 26 0 1 0 0 52a26 26 0 1 0 0-52zM20 15.5L38 26L20 36.5z'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 3px rgba(0,0,0,.5))}
 .vc .nw{position:absolute;left:8px;top:8px;right:auto!important}
 .vc .info{flex:1;display:flex;flex-direction:column;padding:12px 5px 4px 14px;border-top:1px solid var(--line)}
@@ -224,7 +225,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const safe=u=>typeof u==='string'&&u.startsWith('https://')?u:'';
 const store={get(k,d){try{const v=localStorage.getItem('wired.'+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem('wired.'+k,JSON.stringify(v))}catch{}}};
-const VERSION=27; // keep equal to the number in sw.js CACHE
+const VERSION=28; // keep equal to the number in sw.js CACHE
 const TOPICS=[['Politics','Politics and Government','politics'],['Business','Business and Economy','business'],['Tech','Tech and Science','tech'],['Entertainment','Entertainment and Sports','ent']];
 const topicOf=c=>c==='Sports'?'Entertainment':c;
 const tcolor=c=>{const t=TOPICS.find(t=>t[0]===topicOf(c));return `var(--${t?t[2]:'gen'})`};
@@ -234,7 +235,7 @@ const isShort=i=>/youtube\.com\/shorts\//.test(i.link);
 // A story that is itself a YouTube video opens the player; an article with a video keeps its headline link.
 const isVid=i=>YT.test(i.link)&&!!i.yt;
 const ready=l=>{for(const i of l){if(!i.yt)i.yt=(String(i.link).match(YT)||[])[1]||'';if(i.emb===0)i.yt=''}return l};
-const S={tab:'news',movies:[],trailers:[],netflix:[],auto:store.get('auto',true),region:store.get('region','PH')==='World'?'World':'PH',topic:'All',view:'feed',q:'',news:null,saved:ready(store.get('saved',[])),hide:store.get('hide',[]),err:'',cur:-1};
+const S={tab:'news',trailers:[],auto:store.get('auto',true),region:store.get('region','PH')==='World'?'World':'PH',topic:'All',view:'feed',q:'',news:null,saved:ready(store.get('saved',[])),hide:store.get('hide',[]),err:'',cur:-1};
 const PH_TZ='Asia/Manila';
 const all=()=>S.news?[...(S.news.regions.PH||[]),...(S.news.regions.World||[])]:[];
 const byId=id=>{if(id.startsWith('yt:')){const t=S.trailers.find(x=>'yt:'+x.yt===id);if(t)return tItem(t)}return all().find(i=>i.id===id)||S.saved.find(i=>i.id===id)};
@@ -410,8 +411,9 @@ async function checkNews(){
   const ok=await fetch('sw.js?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok).catch(()=>false)&&await load();
   if($('#unews')){$('#unews').textContent=!ok?'Could not check. Make sure you are online, then try again.':S.news.updated!==was?'New stories loaded. '+newsLine():'You have the latest news. '+newsLine();$('#bnews').disabled=false}
 }
+const ytFrame=(yt,title,api)=>`<iframe ${api?'id="ytp" ':''}src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(yt)}?autoplay=1&playsinline=1&rel=0${api?'&enablejsapi=1&origin='+encodeURIComponent(location.origin):''}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(title)}"></iframe>`;
 function play(i){
-  const v=i.yt?`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(i.yt)}?autoplay=1&playsinline=1&rel=0" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(i.title)}"></iframe>`:`<video src="${esc(safe(i.video))}" controls autoplay playsinline></video>`;
+  const v=i.yt?ytFrame(i.yt,i.title):`<video src="${esc(safe(i.video))}" controls autoplay playsinline></video>`;
   const watch=i.yt?`https://www.youtube.com/watch?v=${encodeURIComponent(i.yt)}`:safe(i.link);
   modal(`<div class="vid">${v}</div><div class="vb"><h3>${esc(i.title)}</h3><button class="x" data-act="close" aria-label="Close video">×</button><div class="acts"><p>${esc(i.source)} · ${esc(rel(i.time))}</p><a href="${esc(watch)}" target="_blank" rel="noopener">${i.yt?'Open on YouTube':'Open on '+esc(i.source)}</a></div></div>`);
   $('#modal').classList.add('vm');if(isShort(i))$('#modal').classList.add('tall');$('#modal .x').focus();
@@ -433,32 +435,56 @@ const tsave=t=>`<button class="sv tsv ${isSaved('yt:'+t.yt)?'on':''}" data-act="
 const vdate=t=>new Date(t.time).toLocaleDateString('en-US',{timeZone:PH_TZ,month:'short',day:'numeric'});
 const vcard=(g,size)=>{const t=g[0],v=gviews(g);return `<div class="vc ${size||''}" data-act="trail" data-id="${esc(t.yt)}" role="button" tabindex="0"><div class="thumb"><img src="${tthumb(t,size==='xl'?'maxresdefault':'hqdefault')}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${tthumb(t,'hqdefault')}'">${fresh2(t)?'<span class="nw">NEW</span>':''}</div><div class="info"><div class="ch">${esc(t.channel)}</div><h3 class="ttl">${esc(clean(t.title))}</h3><div class="foot"><span class="meta">${esc(vdate(t))}${v?' · '+vfmt(v)+' views':''}${g.length>1?' · '+g.length+' versions':''}</span>${tsave(t)}</div></div></div>`};
 const tcard=g=>vcard(g,'xl'),ccard=({g,size})=>vcard(g,size);
-// Cards have different heights; give each one a number of 2px grid rows so the collage packs without gaps.
-function pack(){
-  // Seamless packing: cards go in date order into the shortest column. A double-width card waits for two
-  // neighbouring columns of nearly equal height, and small cards from just behind it fill the difference.
-  const box=document.querySelector('.collage');if(!box)return;
-  const G=14,W=box.clientWidth,n=W<=640?2:Math.max(1,Math.floor((W+G)/(220+G))),cw=(W-(n-1)*G)/n;
-  const q=[...box.querySelectorAll('.vc')];q.forEach(el=>{const x=el.classList.contains('xl')&&n>1;el.dataset.sp=x?2:1;el.style.width=(x?2*cw+G:cw)+'px'});
-  q.forEach(el=>el.style.height='');const hs=q.map(el=>el.offsetHeight),H=new Array(n).fill(0),last=new Array(n).fill(-1),rest=q.map((el,i)=>i);
-  const grow=(c,d)=>{const l=last[c];if(l<0||d<=0)return;hs[l]+=d;q[l].style.height=hs[l]+'px';H[c]+=d};
-  const put=(i,c)=>{const sp=+q[i].dataset.sp;if(sp>1){const m=Math.max(...H.slice(c,c+sp));for(let k=c;k<c+sp;k++)grow(k,m-H[k])}const top=Math.max(...H.slice(c,c+sp));q[i].style.left=c*(cw+G)+'px';q[i].style.top=top+'px';for(let k=c;k<c+sp;k++){H[k]=top+hs[i]+G;last[k]=i}};
+// Seamless packing, newest first into the shortest column. No card is stretched past its text: small height
+// differences are shared out over the cards above, at most MAXG pixels each: up to 10 around the text, the rest in the picture.
+const MAXG=48;
+function arrange(q,n,G){
+  // q: [{w:1|2,h}]. Returns where each card goes, how much taller its picture gets, and the worst uneven edge left.
+  const H=new Array(n).fill(0),seg=H.map(()=>[]),at=q.map(()=>({})),rest=q.map((_,i)=>i);let worst=0,used=0;
+  const room=c=>seg[c].length*MAXG;
+  const level=(c,d)=>{ // move column c down by d, shared between its cards since the last wide one
+    const g=Math.min(MAXG,d/(seg[c].length||1));let y=0;
+    for(const i of seg[c]){at[i].y+=y;at[i].g=g;y+=g}
+    H[c]+=y;used=Math.max(used,seg[c].length?g:0);worst=Math.max(worst,d-y)};
+  const single=(i,c)=>{at[i]={c,y:H[c],g:0,w:1};H[c]+=q[i].h+G;seg[c].push(i)};
+  const low=()=>H.reduce((b,h,c)=>h<H[b]-1?c:b,0);
   while(rest.length){
     const i=rest[0];
-    if(+q[i].dataset.sp===1){let c=0;for(let k=1;k<n;k++)if(H[k]<H[c]-1)c=k;put(i,c);rest.shift();continue}
-    let c=0,d=1e9;for(let k=0;k<n-1;k++){const x=Math.abs(H[k]-H[k+1]);if(x<d){d=x;c=k}}
-    if(d>40){
-      const lo=H[c]<H[c+1]?c:c+1;let best=-1,bd=d;
-      for(let j=1;j<Math.min(rest.length,14);j++){const s=rest[j];if(+q[s].dataset.sp!==1)continue;const nd=Math.abs(d-hs[s]-G);if(nd<bd-20){bd=nd;best=j}}
-      if(best>0){const s=rest.splice(best,1)[0];put(s,lo);continue}
-    }
-    put(i,c);rest.shift();
+    if(q[i].w===1){single(rest.shift(),low());continue}
+    let c=-1,best=1e9;
+    for(let k=0;k<n-1;k++){const d=H[k]-H[k+1],s=d<0?k:k+1;if(Math.abs(d)<=room(s)+.5){const v=Math.max(H[k],H[k+1])+Math.abs(d);if(v<best){best=v;c=k}}}
+    // too uneven, or too far down: a small card from just behind goes first
+    const j=rest.findIndex((x,k)=>k&&k<14&&q[x].w===1);
+    if(j>0&&(c<0||best>Math.min(...H)+q[rest[j]].h)){single(rest.splice(j,1)[0],low());continue}
+    if(c<0)return null;
+    const y=Math.max(H[c],H[c+1]);for(const k of [c,c+1]){level(k,y-H[k]);seg[k]=[];H[k]=y+q[i].h+G}
+    at[i]={c,y,g:0,w:2};rest.shift();
   }
-  const mx=Math.max(...H);const dn=new Set();for(let k=0;k<n;k++){const l=last[k];if(l>=0&&!dn.has(l)){dn.add(l);grow(k,mx-H[k]);if(+q[l].dataset.sp>1)for(let j=k+1;j<n&&last[j]===l;j++)H[j]=H[k]}}
-  box.style.height=(mx-G)+'px';
+  const end=Math.max(...H);H.forEach((h,c)=>level(c,end-h));
+  return {at,end,score:worst*10+used};
+}
+function pack(){
+  const box=document.querySelector('.collage');if(!box||!box.clientWidth)return;
+  const G=14,W=box.clientWidth,n=W<=640?2:Math.max(1,Math.floor((W+G)/(220+G))),cw=(W-(n-1)*G)/n,wide=2*cw+G;
+  const els=[...box.querySelectorAll('.vc')];if(!els.length)return;
+  els.forEach(el=>{el.style.height='';el.firstElementChild.style.height='';el.dataset.big??=el.classList.contains('xl')?1:'';el.classList.toggle('xl',!!el.dataset.big&&n>1)});
+  const size=w=>{els.forEach(el=>el.style.width=w+'px');return els.map(el=>el.offsetHeight)};
+  const big=els.map((el,i)=>el.classList.contains('xl')?i:-1).filter(i=>i>=0),hw=size(wide);
+  els.forEach(el=>el.classList.remove('xl'));const hs=size(cw);
+  // Try the last few big cards both big and small, and keep the mix whose columns end most level.
+  const tail=big.slice(-6);let win=null,small=null;
+  for(let m=0;m<1<<tail.length;m++){
+    const off=new Set(tail.filter((_,k)=>m>>k&1)),q=els.map((_,i)=>big.includes(i)&&!off.has(i)?{w:2,h:hw[i]}:{w:1,h:hs[i]});
+    const r=arrange(q,n,G);if(r){r.score+=off.size*4;if(!win||r.score<win.score)win=r}
+  }
+  win??=arrange(hs.map(h=>({w:1,h})),n,G);
+  els.forEach((el,i)=>{const a=win.at[i],t=el.firstElementChild;el.classList.toggle('xl',a.w===2);el.style.width=(a.w===2?wide:cw)+'px';el.style.left=a.c*(cw+G)+'px';el.style.top=a.y+'px';
+    if(a.w<2&&el.dataset.big){const im=t.querySelector('img');if(im.src.includes('maxres'))im.src=im.src.replace('maxresdefault','hqdefault')}
+    if(a.g){const pad=Math.min(10,a.g);el.style.height=el.offsetHeight+a.g+'px';t.style.height=t.offsetHeight+a.g-pad+'px'}});
+  box.style.height=win.end-G+'px';
 }
 let pk;addEventListener('resize',()=>{clearTimeout(pk);pk=setTimeout(pack,120)});
-// "What's new on Netflix": posters from data/netflix.json when it has titles; otherwise Netflix's own trailers.
+// "What's new on Netflix": Netflix's own trailers.
 function netflixList(){
   // Strictly trailers and teasers from Netflix's YouTube channels; clips and everything else are left out.
   const seen=new Set(),l=[];
@@ -467,13 +493,13 @@ function netflixList(){
     const t=v[0],k=gkey(t);if(seen.has(k))continue;seen.add(k);
     l.push({title:clean(t.title),img:tthumb(t,'hqdefault'),sub:kind(t.title)+' · '+relShort(t.time),yt:t.yt,tag:kind(t.title)});
   }
-  return {poster:false,l};
+  return l;
 }
-const ncard=(i,p)=>`<div class="nf${p?' pst':''}" data-act="nflx" data-title="${esc(i.title)}" ${i.yt?`data-id="${esc(i.yt)}" `:''}role="button" tabindex="0"><div class="nfi"><img src="${esc(i.img)}" alt="" loading="lazy" onerror="this.remove()"><span class="nn">N</span>${i.tag?`<span class="kd">${esc(i.tag)}</span>`:''}</div><div class="nft"><b>${esc(i.title)}</b><small>${esc(i.sub)}</small></div></div>`;
+const ncard=i=>`<div class="nf" data-act="nflx" data-title="${esc(i.title)}" ${i.yt?`data-id="${esc(i.yt)}" `:''}role="button" tabindex="0"><div class="nfi"><img src="${esc(i.img)}" alt="" loading="lazy" onerror="this.remove()"><span class="nn">N</span>${i.tag?`<span class="kd">${esc(i.tag)}</span>`:''}</div><div class="nft"><b>${esc(i.title)}</b><small>${esc(i.sub)}</small></div></div>`;
 function nflxRow(){
-  const {poster,l}=netflixList();if(!l.length)return '';
+  const l=netflixList();if(!l.length)return '';
   return `<section class="nfsec"><div class="mhead" style="margin-top:0"><h2>What's new on Netflix</h2><span class="msub">${l.length} trailers and teasers from Netflix's YouTube channels</span></div>
-  <div class="carw"><button class="car prev" data-act="car" data-v="-1" aria-label="Previous" disabled>‹</button><div class="nfr">${l.slice(0,40).map(i=>ncard(i,poster)).join('')}</div><button class="car next" data-act="car" data-v="1" aria-label="Next">›</button></div></section>`;
+  <div class="carw"><button class="car prev" data-act="car" data-v="-1" aria-label="Previous" disabled>‹</button><div class="nfr">${l.slice(0,40).map(ncard).join('')}</div><button class="car next" data-act="car" data-v="1" aria-label="Next">›</button></div></section>`;
 }
 const gviews=g=>Math.max(0,...g.map(t=>t.views||0));
 const vfmt=n=>n>=1e6?(n/1e6).toFixed(n>=1e7?0:1).replace('.0','')+'M':n>=1e3?Math.round(n/1e3)+'K':String(n);
@@ -499,22 +525,22 @@ function movieFeed(){
   ${nflxRow()}
   ${sec('More trailers',gs.length+' movies and shows. Newest first, bigger tiles are more popular on YouTube',`<div class="collage">${rest.map(ccard).join('')}</div>`)}`;
 }
-// Trailer pop-up: plays in the YouTube player and starts the next trailer when one ends.
+// Trailer pop-up: the same YouTube frame as News videos. YouTube's script is only used to hear when a
+// trailer ends, so the video still plays if that script is blocked. (Always window.YT: YT here is the link pattern above.)
 let ytReady=null;
 const loadYT=()=>ytReady||(ytReady=new Promise(res=>{if(window.YT?.Player)return res();const p=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{p&&p();res()};const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{ytReady=null;res()};document.head.appendChild(s)}));
 function killPlayer(){try{S.ytp?.destroy()}catch{}S.ytp=null}
 function trailerModal(yt){
   const gs=groups(),gi=gs.findIndex(g=>g.some(t=>t.yt===yt));if(gi<0)return;
   const g=gs[gi],t=g.find(x=>x.yt===yt),nx=gs[gi+1]?.[0];S.cury=yt;killPlayer();
-  modal(`<div class="vid"><div id="ytp"></div></div><div class="vb"><h3>${esc(clean(t.title))}</h3><button class="x" data-act="close" aria-label="Close">×</button>
+  modal(`<div class="vid">${ytFrame(yt,t.title,true)}</div><div class="vb"><h3>${esc(clean(t.title))}</h3><button class="x" data-act="close" aria-label="Close">×</button>
   <div class="acts"><p>${esc(t.channel)} · ${esc(rel(t.time))}</p><span style="display:flex;gap:8px;align-items:center">${tsave(t)}<a href="https://www.youtube.com/watch?v=${esc(t.yt)}" target="_blank" rel="noopener">Open on YouTube</a></span></div>
   ${g.length>1?`<div class="vers"><small>Other versions</small>${g.map(x=>`<button class="pill" data-act="trail" data-id="${esc(x.yt)}" aria-pressed="${x.yt===yt}">${esc(kind(x.title))} · ${esc(x.channel)}</button>`).join('')}</div>`:''}
   ${nx?`<div class="upn"><button class="pill" data-act="auto" aria-pressed="${S.auto}">Play next: ${S.auto?'on':'off'}</button><span>Up next:</span> <button class="lnk" data-act="trail" data-id="${esc(nx.yt)}">${esc(clean(nx.title))}</button></div>`:''}</div>`);
   $('#modal').classList.add('vm');
   loadYT().then(()=>{
-    if(S.cury!==yt||!$('#ytp'))return;
-    if(!window.YT?.Player){$('#modal .vid').innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(yt)}?autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(t.title)}"></iframe>`;return}
-    S.ytp=new YT.Player('ytp',{videoId:yt,width:'100%',height:'100%',playerVars:{autoplay:1,playsinline:1,rel:0},events:{onStateChange:e=>{if(e.data===0&&S.auto&&nx)trailerModal(nx.yt)}}});
+    if(S.cury!==yt||!$('#ytp')||!window.YT?.Player)return;
+    S.ytp=new window.YT.Player('ytp',{events:{onStateChange:e=>{if(e.data===0&&S.auto&&nx)trailerModal(nx.yt)}}});
   });
 }
 const movieNews=()=>items().filter(i=>/\b(movies?|films?|cinemas?|mmff|trailer|box office|film festival)\b/i.test(i.title)).slice(0,8);
@@ -566,7 +592,6 @@ async function load(){
   try{const r=await fetch('data/news.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;S.news=await r.json();Object.values(S.news.regions).forEach(ready);S.err=''}
   catch{ok=false;S.err=S.news?'':'Couldn’t load stories. Check your connection and reload.'}
   try{const r=await fetch('data/trailers.json?t='+Date.now(),{cache:'no-store'});if(r.ok)S.trailers=(await r.json()).trailers||[]}catch{}
-  try{const r=await fetch('data/netflix.json?t='+Date.now(),{cache:'no-store'});if(r.ok)S.netflix=(await r.json()).items||[]}catch{}
   $('#fresh').hidden=true;render();return ok;
 }
 // Every 3 minutes, ask for the tiny status file. New stories load by themselves at the top of the
