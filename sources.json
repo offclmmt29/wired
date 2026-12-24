@@ -532,6 +532,46 @@
     {
       "name": "GKIDS",
       "handle": "GKIDS"
+    },
+    {
+      "name": "Netflix Geeked",
+      "handle": "NetflixGeeked"
+    },
+    {
+      "name": "Netflix K-Content",
+      "handle": "NetflixKContent"
+    },
+    {
+      "name": "Netflix Is A Joke",
+      "handle": "NetflixIsAJoke"
+    },
+    {
+      "name": "Netflix Family",
+      "handle": "NetflixFamily"
+    },
+    {
+      "name": "Netflix Sports",
+      "handle": "NetflixSports"
+    },
+    {
+      "name": "Netflix Queue",
+      "handle": "NetflixQueue"
+    },
+    {
+      "name": "Netflix Asia",
+      "handle": "NetflixAsia"
+    },
+    {
+      "name": "Netflix Latinoamérica",
+      "handle": "NetflixLAT"
+    },
+    {
+      "name": "Netflix Japan",
+      "handle": "NetflixJP"
+    },
+    {
+      "name": "Netflix Documentary",
+      "handle": "NetflixDocs"
     }
   ]
 }
