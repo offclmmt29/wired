@@ -424,6 +424,114 @@
     {
       "name": "Paramount Pictures",
       "handle": "ParamountPicturesIndonesia"
+    },
+    {
+      "name": "KinoCheck International",
+      "handle": "KinoCheckInternational"
+    },
+    {
+      "name": "Coming Soon",
+      "handle": "ComingSoonNet"
+    },
+    {
+      "name": "Fandango",
+      "handle": "FandangoMovieTickets"
+    },
+    {
+      "name": "Blumhouse",
+      "handle": "Blumhouse"
+    },
+    {
+      "name": "Amazon MGM Studios",
+      "handle": "AmazonMGMStudios"
+    },
+    {
+      "name": "Disney+",
+      "handle": "DisneyPlus"
+    },
+    {
+      "name": "Hulu",
+      "handle": "hulu"
+    },
+    {
+      "name": "HBO Max",
+      "handle": "streamonmax"
+    },
+    {
+      "name": "Star Wars",
+      "handle": "starwars"
+    },
+    {
+      "name": "Illumination",
+      "handle": "illumination"
+    },
+    {
+      "name": "DreamWorks Animation",
+      "handle": "DreamWorksAnimation"
+    },
+    {
+      "name": "Sony Pictures Animation",
+      "handle": "SonyPicturesAnimation"
+    },
+    {
+      "name": "Angel Studios",
+      "handle": "AngelStudios"
+    },
+    {
+      "name": "IFC Films",
+      "handle": "IFCFilms"
+    },
+    {
+      "name": "Magnolia Pictures",
+      "handle": "MagnoliaPictures"
+    },
+    {
+      "name": "Bleecker Street",
+      "handle": "BleeckerStreet"
+    },
+    {
+      "name": "Crunchyroll",
+      "handle": "Crunchyroll"
+    },
+    {
+      "name": "Netflix Anime",
+      "handle": "NetflixAnime"
+    },
+    {
+      "name": "Netflix Philippines",
+      "handle": "NetflixPH"
+    },
+    {
+      "name": "Warner Bros. Pictures PH",
+      "handle": "warnerbrosph"
+    },
+    {
+      "name": "Disney Philippines",
+      "handle": "DisneyPHL"
+    },
+    {
+      "name": "Universal Pictures Philippines",
+      "handle": "UniversalPicturesPH"
+    },
+    {
+      "name": "Shout! Studios",
+      "handle": "ShoutStudios"
+    },
+    {
+      "name": "Annapurna Pictures",
+      "handle": "AnnapurnaPictures"
+    },
+    {
+      "name": "Vertical",
+      "handle": "VerticalEnt"
+    },
+    {
+      "name": "Mubi",
+      "handle": "MUBI"
+    },
+    {
+      "name": "GKIDS",
+      "handle": "GKIDS"
     }
   ],
   "netflix": {
