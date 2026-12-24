@@ -572,6 +572,182 @@
     {
       "name": "Netflix Documentary",
       "handle": "NetflixDocs"
+    },
+    {
+      "name": "Sony Pictures Classics",
+      "handle": "SonyPicturesClassics"
+    },
+    {
+      "name": "Roadside Attractions",
+      "handle": "RoadsideAttractions"
+    },
+    {
+      "name": "Saban Films",
+      "handle": "SabanFilms"
+    },
+    {
+      "name": "Samuel Goldwyn Films",
+      "handle": "SamuelGoldwynFilms"
+    },
+    {
+      "name": "RLJE Films",
+      "handle": "RLJEFilms"
+    },
+    {
+      "name": "Gravitas Ventures",
+      "handle": "GravitasVentures"
+    },
+    {
+      "name": "Oscilloscope Laboratories",
+      "handle": "OscilloscopeLabs"
+    },
+    {
+      "name": "Kino Lorber",
+      "handle": "KinoLorber"
+    },
+    {
+      "name": "Film Movement",
+      "handle": "FilmMovement"
+    },
+    {
+      "name": "Dark Star Pictures",
+      "handle": "DarkStarPictures"
+    },
+    {
+      "name": "Cohen Media Group",
+      "handle": "CohenMediaGroup"
+    },
+    {
+      "name": "Well Go USA",
+      "handle": "WellGoUSA"
+    },
+    {
+      "name": "Toho International",
+      "handle": "TohoInternational"
+    },
+    {
+      "name": "CJ ENM Movie",
+      "handle": "CJENMMOVIE"
+    },
+    {
+      "name": "GMA Pictures",
+      "handle": "GMAPictures"
+    },
+    {
+      "name": "Regal Entertainment",
+      "handle": "RegalEntertainmentInc"
+    },
+    {
+      "name": "Warner Bros. UK",
+      "handle": "warnerbrosuk"
+    },
+    {
+      "name": "Universal Pictures UK",
+      "handle": "UniversalPicturesUK"
+    },
+    {
+      "name": "Sony Pictures UK",
+      "handle": "SonyPicturesUK"
+    },
+    {
+      "name": "Disney UK",
+      "handle": "DisneyUK"
+    },
+    {
+      "name": "Paramount Pictures UK",
+      "handle": "ParamountPicturesUK"
+    },
+    {
+      "name": "Entertainment One",
+      "handle": "entertainmentone"
+    },
+    {
+      "name": "Decal",
+      "handle": "DecalReleasing"
+    },
+    {
+      "name": "Briarcliff Entertainment",
+      "handle": "BriarcliffEntertainment"
+    },
+    {
+      "name": "Lionsgate UK",
+      "handle": "LionsgateUK"
+    },
+    {
+      "name": "Vertigo Releasing",
+      "handle": "VertigoReleasing"
+    },
+    {
+      "name": "Studiocanal",
+      "handle": "STUDIOCANAL"
+    },
+    {
+      "name": "Pathe Films",
+      "handle": "PatheFilms"
+    },
+    {
+      "name": "Altitude Films",
+      "handle": "AltitudeFilms"
+    },
+    {
+      "name": "Curzon",
+      "handle": "CurzonCinemas"
+    },
+    {
+      "name": "Madman Films",
+      "handle": "MadmanFilms"
+    },
+    {
+      "name": "Peacock",
+      "handle": "peacock"
+    },
+    {
+      "name": "Paramount+",
+      "handle": "paramountplus"
+    },
+    {
+      "name": "Prime Video Philippines",
+      "handle": "PrimeVideoPH"
+    },
+    {
+      "name": "Disney Plus Hotstar",
+      "handle": "DisneyPlusHotstar"
+    },
+    {
+      "name": "Viu Philippines",
+      "handle": "ViuPhilippines"
+    },
+    {
+      "name": "iWantTFC",
+      "handle": "iWantTFC"
+    },
+    {
+      "name": "Marvel Studios",
+      "handle": "MarvelStudios"
+    },
+    {
+      "name": "TriStar Pictures",
+      "handle": "TriStarPictures"
+    },
+    {
+      "name": "Columbia Pictures",
+      "handle": "ColumbiaPictures"
+    },
+    {
+      "name": "Screen Gems",
+      "handle": "ScreenGems"
+    },
+    {
+      "name": "Hollywood Pictures",
+      "handle": "HollywoodPictures"
+    },
+    {
+      "name": "New Line Cinema",
+      "handle": "NewLineCinema"
+    },
+    {
+      "name": "Legendary Entertainment",
+      "handle": "LegendaryEntertainment"
     }
   ]
 }
