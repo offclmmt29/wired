@@ -124,6 +124,39 @@ function carry(fresh, old) {
   return [...fresh, ...kept].sort((a, b) => Date.parse(b.time) - Date.parse(a.time)).slice(0, KEEP_MAX);
 }
 
+// Feeds without pictures: take the article page's own share photo (og:image).
+const PHOTO_TRIES = 3, PHOTO_MAX = 400;
+async function pagePhoto(link) {
+  const html = (await get(link, false, { accept: 'text/html,*/*' })).slice(0, 400000);
+  for (const m of html.match(/<meta\b[^>]*>/gi) || []) {
+    if (!/(?:property|name)=["']?(?:og:image(?::url|:secure_url)?|twitter:image(?::src)?)["'\s]/i.test(m)) continue;
+    const c = m.match(/\bcontent=(?:"([^"]+)"|'([^']+)')/i); if (!c) continue;
+    const u = new URL(ent(c[1] || c[2]).trim(), link).href.replace(/^http:/, 'https:');
+    if (u.startsWith('https://') && !/logo|placeholder|default[-_.]|\.svg/i.test(u.split('/').pop())) return bigger(u);
+  }
+  return '';
+}
+async function addPhotos(items, old, report) {
+  const before = new Map(old.map(i => [i.id, i]));
+  for (const i of items) if (!i.img) { const p = before.get(i.id); if (p?.img) i.img = p.img; else if (p?.tries) i.tries = p.tries; }
+  const todo = items.filter(i => !i.img && !i.yt && (i.tries || 0) < PHOTO_TRIES).slice(0, PHOTO_MAX), stat = {}, found = [];
+  const queue = [...todo];
+  await Promise.all(Array.from({ length: 10 }, async () => {
+    for (let i; (i = queue.shift());) {
+      const st = stat[i.source] ??= { ok: 0, all: 0, err: '' }; st.all++;
+      for (const link of [i.link, ...i.more.map(m => m.link)]) {
+        try { i.img = await pagePhoto(link); } catch (e) { st.err = e.message; }
+        if (i.img) break;
+      }
+      if (i.img) { st.ok++; found.push(i); delete i.tries; } else i.tries = (i.tries || 0) + 1;
+    }
+  }));
+  // the same picture on many stories is the outlet's stock image, not a photo of the story
+  const uses = {}; for (const i of found) uses[i.img] = (uses[i.img] || 0) + 1;
+  for (const i of found) if (uses[i.img] > 2) { stat[i.source].ok--; i.img = ''; i.tries = PHOTO_TRIES; }
+  for (const k in stat) report.push(`photos ${k}: ${stat[k].ok}/${stat[k].all} found${stat[k].err ? ' (' + stat[k].err + ')' : ''}`);
+}
+
 // Manila schedule: 0, 6, 12, 18 h (UTC+8)
 function nextRun(d = new Date()) {
   const m = new Date(d.getTime() + 8 * 3600e3); const h = m.getUTCHours();
@@ -148,6 +181,10 @@ for (const region of ['PH', 'World', 'Gaming']) {
 // keep old items if a whole region failed this time
 for (const r in regions) if (!regions[r].length && prev.regions?.[r]) regions[r] = prev.regions[r].map(i => ({ ...i, isNew: false }));
 for (const r of ['PH', 'World']) regions[r] = carry(regions[r], prev.regions?.[r] || []);
+for (const r of ['PH', 'World']) {
+  await addPhotos(regions[r], prev.regions?.[r] || [], report);
+  report.push(`${r}: ${regions[r].filter(i => i.img || i.yt).length} of ${regions[r].length} stories have a picture`);
+}
 const now = new Date().toISOString();
 await fs.mkdir(ROOT + 'data', { recursive: true });
 await fs.writeFile(ROOT + 'data/news.json', JSON.stringify({ updated: now, next: nextRun(), regions }));

@@ -145,6 +145,10 @@ const all=()=>S.news?[...(S.news.regions.PH||[]),...(S.news.regions.World||[])]:
 const byId=id=>all().find(i=>i.id===id)||S.saved.find(i=>i.id===id);
 const isSaved=id=>S.saved.some(x=>x.id===id);
 const outlets=i=>1+(i.more?.length||0);
+// Stories with a photo or video come first, newest first; text-only ones go last.
+const bad=new Set(); // photos that would not load on this device
+const hasPic=i=>!!(i.yt||safe(i.video)||(safe(i.img)&&!bad.has(i.id)));
+const picsFirst=l=>[...l.filter(hasPic),...l.filter(i=>!hasPic(i))];
 const WEEK=7*864e5;
 const fresh=i=>Date.now()-Date.parse(i.time)<WEEK;
 const items=(region=S.region)=>((S.news?.regions[region])||[]).filter(fresh).sort((a,b)=>Date.parse(b.time)-Date.parse(a.time));
@@ -162,14 +166,14 @@ const tm=iso=>{try{return new Date(iso).toLocaleTimeString([], {hour:'numeric',m
 const caption=t=>{const s=String(t||'').replace(/\s+/g,' ').trim();if(!s)return '';const parts=s.match(/[^.!?]+[.!?]+["”’)]*\s*|[^.!?]+$/g)||[s];let o=parts.slice(0,4).join('').trim();return o.length>420?o.slice(0,419).trimEnd()+'…':o};
 const icon=i=>`<span class="oi">${i.site?`<img alt="" loading="lazy" referrerpolicy="no-referrer" src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(i.site)}&sz=64" onerror="this.remove()">`:''}${esc((i.source||'?')[0])}</span>`;
 const img=(i,cls='')=>`<img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" src="${esc(i.img)}" data-o="${esc(i.img)}" onerror="imgFail(this)">`;
-window.imgFail=el=>{if(!el.dataset.p){el.dataset.p='1';el.src='https://wsrv.nl/?url='+encodeURIComponent(el.dataset.o)+'&w=1200&we&output=jpg';return}const c=el.closest('.card'),l=el.closest('.lead');if((c||l)&&!el.closest('.playb')){el.closest('.ph').remove();(c||l).classList.add('slim')}else if(el.closest('.tr')){el.closest('.tr').classList.add('nopic');el.closest('.ph').remove()}else el.style.visibility='hidden'};
+window.imgFail=el=>{if(!el.dataset.p){el.dataset.p='1';el.src='https://wsrv.nl/?url='+encodeURIComponent(el.dataset.o)+'&w=1200&we&output=jpg';return}const c=el.closest('.card'),l=el.closest('.lead');if(S.view==='feed'&&(c||l)&&!el.closest('.playb')){sink(c||l);return}if((c||l)&&!el.closest('.playb')){el.closest('.ph').remove();(c||l).classList.add('slim')}else if(el.closest('.tr')){el.closest('.tr').classList.add('nopic');el.closest('.ph').remove()}else el.style.visibility='hidden'};
 
 function meta(i){
   const n=outlets(i);
   return `${n>1?`<div class="rep">Reported by ${n} outlets</div>`:''}<div class="meta">${icon(i)}<a href="${esc(safe(i.link))}" target="_blank" rel="noopener">${esc(i.source)}</a><span title="${esc(rel(i.time))}">${esc(relShort(i.time))}</span>${i.isNew?'<span class="new">NEW</span>':''}<button class="sv ${isSaved(i.id)?'on':''}" data-act="save" data-id="${esc(i.id)}" aria-label="${isSaved(i.id)?'Remove from saved':'Save'}">${ico.bm}</button></div>`;
 }
 function card(i,lead){
-  const vid=i.yt||safe(i.video),im=safe(i.img);
+  const vid=i.yt||safe(i.video),im=bad.has(i.id)?'':safe(i.img);
   const title=`<h3><a href="${esc(safe(i.link))}" target="_blank" rel="noopener">${esc(i.title)}</a></h3>`;
   const cap=caption(i.excerpt);
   let media='';
@@ -180,7 +184,7 @@ function card(i,lead){
 }
 function trending(){
   const pool=items().filter(i=>Date.now()-Date.parse(i.time)<2*864e5&&i.category!=='Sports');
-  return pool.sort((a,b)=>outlets(b)-outlets(a)||Date.parse(b.time)-Date.parse(a.time)).slice(0,5);
+  return pool.sort((a,b)=>outlets(b)-outlets(a)||hasPic(b)-hasPic(a)||Date.parse(b.time)-Date.parse(a.time)).slice(0,5);
 }
 function renderSide(){
   const nav=(a,v,label,on,extra='')=>`<button data-act="${a}" data-v="${v}" ${on?'aria-current="page"':''}>${extra}${label}</button>`;
@@ -210,9 +214,9 @@ function drawFeed(){
   if(!list.length){m.innerHTML=`<div class="empty">No stories yet. Check back after the next update.</div>`;return}
   if(S.topic!=='All'){
     const l=list.filter(i=>topicOf(i.category)===S.topic),t=TOPICS.find(t=>t[0]===S.topic);
-    m.innerHTML=`<div class="pagehead"><h2>${esc(t[1])}</h2><span>${esc(regionName)}</span></div>${l.length?rows(l):'<div class="empty">No stories in this topic yet.</div>'}`;return}
-  const lead=list.find(i=>safe(i.img)&&!i.yt&&i.category!=='Sports')||list[0];
-  m.innerHTML=rows(list.filter(i=>i!==lead),lead);
+    m.innerHTML=`<div class="pagehead"><h2>${esc(t[1])}</h2><span>${esc(regionName)}</span></div>${l.length?rows(picsFirst(l)):'<div class="empty">No stories in this topic yet.</div>'}`;return}
+  const lead=list.find(i=>safe(i.img)&&!bad.has(i.id)&&!i.yt&&i.category!=='Sports')||list[0];
+  m.innerHTML=rows(picsFirst(list.filter(i=>i!==lead)),lead);
 }
 const PAGE=30;let queue=[],shown=0;
 const COLW=300,colCount=()=>innerWidth<=640?1:Math.max(1,Math.floor(($('#main').clientWidth+10)/(COLW+10)));
@@ -239,6 +243,13 @@ function fill(){
   while(queue.length&&low()<innerHeight+1500)add(PAGE);
 }
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if($('#cols')&&colCount()!==ncols){const n=shown,y=scrollY;renderFeed();if(n>shown)add(n-shown);scrollTo(0,y)}else fill()},150)});
+// A photo that will not load sends its story to the end of the feed as text only.
+function sink(el){
+  const it=byId(el.dataset.id);if(!it)return;bad.add(it.id);
+  if(el.classList.contains('lead')){if(scrollY<200)renderFeed();else el.querySelector('.ph')?.remove();return}
+  if(scrollY>200&&el.getBoundingClientRect().top<innerHeight){el.querySelector('.ph')?.remove();el.classList.add('slim');return}
+  el.remove();queue.push(it);fill();
+}
 function renderTicker(){
   const l=items('PH').slice(0,6).concat(items('World').slice(0,6)).sort((a,b)=>Date.parse(b.time)-Date.parse(a.time)).slice(0,10);
   const h=l.map(i=>`<a href="${esc(safe(i.link))}" target="_blank" rel="noopener">${esc(i.title)}</a><i>|</i>`).join('');
