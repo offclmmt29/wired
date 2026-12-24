@@ -166,6 +166,12 @@ button.sr{width:100%;text-align:left;padding:0}.sr+.sr{margin-top:4px}
 .trg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;margin-bottom:24px;align-items:start}.mp.tp{aspect-ratio:16/9;display:block;padding:0}.mp.tp:after{content:'';position:absolute;inset:0;margin:auto;width:22px;height:22px;opacity:.25;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 52'%3E%3Cpath fill='%23fff' fill-rule='evenodd' d='M26 0a26 26 0 1 0 0 52a26 26 0 1 0 0-52zM20 15.5L38 26L20 36.5z'/%3E%3C/svg%3E") center/contain no-repeat}.tsv{position:absolute;top:6px;right:6px;width:34px;height:34px;display:grid;place-items:center;border-radius:8px;background:#000a;z-index:2}.tsv svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:1.7}.tsv.on svg{fill:var(--amber);stroke:var(--amber)}.vb .tsv{position:static;border:1px solid var(--line);background:none}
 .vers,.upn{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;font-size:13px;color:var(--muted)}.vers small{width:100%}.lnk{color:var(--amber);font-weight:600;text-align:left}.upn .pill,.vers .pill{height:32px;font-size:12px}
 .tc{cursor:pointer}.nw{right:auto!important;left:8px}
+.collage{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));grid-auto-rows:110px;grid-auto-flow:dense;gap:12px}
+.cc{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#1D222C;cursor:pointer;grid-row:span 2;transition:border-color .15s}.cc.md{grid-column:span 2;grid-row:span 2}.cc.xl{grid-column:span 2;grid-row:span 3}
+.cc:hover{border-color:var(--amber)}.cc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .4s}.cc:hover img{transform:scale(1.04)}
+.cv{position:absolute;inset:auto 0 0 0;padding:34px 12px 10px;background:linear-gradient(transparent,#0F1115f2);display:flex;flex-direction:column;gap:2px}.cv b{font:600 13px/1.25 var(--sans);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.cv small{font-size:11px;color:var(--muted)}
+.cc.md .cv b{font-size:16px}.cc.xl .cv b{font:700 24px/1.15 var(--serif);color:var(--amber);-webkit-line-clamp:3}.cc.xl .cv small{font-size:13px}
+.cc .kd{bottom:auto;top:8px;left:8px}.cc .nw{top:34px}.cc:after{content:'';position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;opacity:.25;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 52'%3E%3Cpath fill='%23fff' fill-rule='evenodd' d='M26 0a26 26 0 1 0 0 52a26 26 0 1 0 0-52zM20 15.5L38 26L20 36.5z'/%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none}
 .mgrid.t2{grid-template-columns:repeat(2,1fr);gap:18px;margin-bottom:8px}.mgrid.t3{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
 .hero{position:relative;aspect-ratio:21/9;border-radius:14px;overflow:hidden;border:1px solid var(--line);cursor:pointer;margin:6px 0 18px;background:#1D222C}.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .4s}.hero:hover img{transform:scale(1.03)}
 .hero:after{content:'';position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;opacity:.25;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 52'%3E%3Cpath fill='%23fff' fill-rule='evenodd' d='M26 0a26 26 0 1 0 0 52a26 26 0 1 0 0-52zM20 15.5L38 26L20 36.5z'/%3E%3C/svg%3E") center/contain no-repeat}
@@ -206,7 +212,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const safe=u=>typeof u==='string'&&u.startsWith('https://')?u:'';
 const store={get(k,d){try{const v=localStorage.getItem('wired.'+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem('wired.'+k,JSON.stringify(v))}catch{}}};
-const VERSION=19; // keep equal to the number in sw.js CACHE
+const VERSION=20; // keep equal to the number in sw.js CACHE
 const TOPICS=[['Politics','Politics and Government','politics'],['Business','Business and Economy','business'],['Tech','Tech and Science','tech'],['Entertainment','Entertainment and Sports','ent']];
 const topicOf=c=>c==='Sports'?'Entertainment':c;
 const tcolor=c=>{const t=TOPICS.find(t=>t[0]===topicOf(c));return `var(--${t?t[2]:'gen'})`};
@@ -430,14 +436,23 @@ function nflxRow(){
   return `<section class="nfsec"><div class="mhead" style="margin-top:0"><h2>What's new on Netflix</h2><span class="msub">${l.length} trailers and teasers from Netflix's YouTube channels</span></div>
   <div class="carw"><button class="car prev" data-act="car" data-v="-1" aria-label="Previous" disabled>‹</button><div class="nfr">${l.slice(0,40).map(i=>ncard(i,poster)).join('')}</div><button class="car next" data-act="car" data-v="1" aria-label="Next">›</button></div></section>`;
 }
+const gviews=g=>Math.max(0,...g.map(t=>t.views||0));
+const vfmt=n=>n>=1e6?(n/1e6).toFixed(n>=1e7?0:1).replace('.0','')+'M':n>=1e3?Math.round(n/1e3)+'K':String(n);
+// Popular and trending trailers (views per day, from YouTube) get bigger tiles: top 10% large, next 25% wide.
+function collage(gs){
+  const sc=g=>{const t=g[0],d=Math.max(1,(Date.now()-Date.parse(t.time))/864e5);return gviews(g)/Math.pow(d,.6)};
+  const has=gs.some(g=>gviews(g)>0),l=gs.map((g,i)=>({g,s:has?sc(g):-i})).sort((a,b)=>b.s-a.s),n=l.length;
+  return l.map((x,i)=>({g:x.g,size:i<Math.ceil(n*.1)?'xl':i<Math.ceil(n*.35)?'md':'sm'}));
+}
+const ccard=({g,size})=>{const t=g[0],v=gviews(g);return `<div class="cc ${size}" data-act="trail" data-id="${esc(t.yt)}" role="button" tabindex="0"><img src="${tthumb(t,size==='xl'?'maxresdefault':'hqdefault')}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${tthumb(t,'hqdefault')}'"><span class="kd">${kind(t.title)}${g.length>1?' · '+g.length+' versions':''}</span>${fresh2(t)?'<span class="nw">NEW</span>':''}${tsave(t)}<div class="cv"><b>${esc(clean(t.title))}</b><small>${esc(t.channel)} · ${esc(relShort(t.time))}${v?' · '+vfmt(v)+' views':''}</small></div></div>`};
 function movieFeed(){
   const gs=groups();if(!gs.length)return '<div class="empty">No trailers yet. They load with the next update.</div>';
-  const hero=gs[0][0],pair=gs.slice(1,3),rest=gs.slice(3);
+  const hero=gs[0][0],pair=gs.slice(1,3),rest=collage(gs.slice(3));
   const sec=(h,s,body)=>`<div class="mhead"><h2>${h}</h2><span class="msub">${s}</span></div>${body}`;
   return `<div class="hero" data-act="trail" data-id="${esc(hero.yt)}" role="button" tabindex="0"><img src="${tthumb(hero,'maxresdefault')}" alt="" onerror="this.onerror=null;this.src='${tthumb(hero,'hqdefault')}'"><div class="hv"><span class="mtag">JUST DROPPED · ${esc(kind(hero.title)).toUpperCase()}</span><h3>${esc(clean(hero.title))}</h3><span class="msub">${esc(hero.channel)} · ${esc(relShort(hero.time))}</span></div></div>
   <div class="mgrid t2">${pair.map(tcard).join('')}</div>
   ${nflxRow()}
-  ${sec('More trailers',gs.length+' movies and shows from the studios\' YouTube channels',`<div class="mgrid t3">${rest.map(tcard).join('')}</div>`)}`;
+  ${sec('More trailers',gs.length+' movies and shows. Bigger tiles are more popular on YouTube',`<div class="collage">${rest.map(ccard).join('')}</div>`)}`;
 }
 // Trailer pop-up: plays in the YouTube player and starts the next trailer when one ends.
 let ytReady=null;

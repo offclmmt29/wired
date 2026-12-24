@@ -420,7 +420,7 @@ async function updateTrailers() {
       for (const b of xml.match(/<entry\b[\s\S]*?<\/entry>/gi) || []) {
         const title = strip(tag(b, 'title')), yt = tag(b, 'yt:videoId'), time = Date.parse(tag(b, 'published'));
         if (yt && trailerOk({ title, channel: c.name }) && /trailer|teaser|official clip/i.test(title) && !/reaction|breakdown|review/i.test(title) && Date.now() - time < 120 * 864e5)
-          out.push({ yt, title, channel: c.name, time: new Date(time).toISOString() });
+          out.push({ yt, title, channel: c.name, time: new Date(time).toISOString(), views: +attr(b, 'media:statistics', 'views') || 0 });
       }
       log.push('ok ' + c.name);
     } catch (e) { log.push(`FAIL ${c.name}: ${e.message}`); }
