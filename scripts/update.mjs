@@ -94,7 +94,7 @@ async function readFeed(s, region) {
       id: (link || title).replace(/[?#].*$/, '') + (/youtube\.com\/watch/.test(link) ? '?v=' + (link.match(/[?&]v=([\w-]{11})/) || [])[1] : ''), title, link, region,
       source: s.name, site: s.site, order: s.order ?? 99,
       category: s.category || (region === 'Gaming' ? 'Gaming' : guessCat(title + ' ' + strip(desc).slice(0, 200))),
-      excerpt: excerpt(strip(desc), title), time: new Date(when).toISOString(), ...m,
+      excerpt: excerpt(isYT(link) ? videoText(strip(desc)) : strip(desc), title), time: new Date(when).toISOString(), ...m,
     };
   }).filter(i => i.title && i.link.startsWith('https://') && now - Date.parse(i.time) < MAX_AGE_H * 3600e3);
 }
@@ -176,10 +176,88 @@ async function checkVideos(items, old, report) {
   report.push(`videos: ${vids.length}, play inside ${vids.filter(i => i.emb === 1).length}, blocked ${off.length} ${JSON.stringify(by)}, unknown ${vids.filter(i => i.emb === undefined).length}`);
 }
 
-// Manila schedule: 0, 6, 12, 18 h (UTC+8)
+// Video descriptions end in channel promotion ("Subscribe to…", links, hashtags): keep the story part.
+const PROMO = /(?:👉|➡|\bfor (?:more|the latest)\b[^.!?]{0,90}\b(?:videos?|click|visit|context|news coverage|updates?)\b|\bsubscribe\b|\bfollow (?:us|\w+ on)\b|\bdownload (?:now|the|our)\b|\bnever miss a moment\b|\bread (?:the story|more) here\b|\bkeep up with\b|\bwatch more\b|\bconnect with\b|\bvisit our\b|\bbisitahin ang\b|\bpara sa (?:iba pang|karagdagang)\b|\bABC News(?: Digital)? is your daily source\b)/i;
+function videoText(t) {
+  const m = t.match(PROMO); if (m) t = t.slice(0, m.index);
+  return t.replace(/(?:https?:\/\/|www\.)\S+/gi, '').replace(/#[\p{L}\p{N}_]+/gu, '').replace(/\s+/g, ' ').replace(/[\s|:–—-]+$/, '').trim();
+}
+const isYT = u => /youtube\.com|youtu\.be/.test(u);
+
+// Width and height from the first bytes of a JPEG, PNG, GIF or WebP
+function imageSize(b) {
+  if (b.length > 24 && b.readUInt32BE(0) === 0x89504e47) return [b.readUInt32BE(16), b.readUInt32BE(20)];
+  if (b.toString('latin1', 0, 3) === 'GIF') return [b.readUInt16LE(6), b.readUInt16LE(8)];
+  if (b.toString('latin1', 8, 12) === 'WEBP') {
+    const k = b.toString('latin1', 12, 16);
+    if (k === 'VP8X') return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)];
+    if (k === 'VP8 ') return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+    if (k === 'VP8L') { const n = b.readUInt32LE(21); return [1 + (n & 0x3fff), 1 + ((n >> 14) & 0x3fff)]; }
+  }
+  if (b[0] === 0xff && b[1] === 0xd8) for (let p = 2; p + 9 < b.length;) {
+    if (b[p] !== 0xff) { p++; continue; }
+    const k = b[p + 1];
+    if (k >= 0xc0 && k <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(k)) return [b.readUInt16BE(p + 7), b.readUInt16BE(p + 5)];
+    p += k === 0xff ? 1 : k >= 0xd0 && k <= 0xd9 ? 2 : 2 + b.readUInt16BE(p + 2);
+  }
+  return null;
+}
+async function photoWidth(url) {
+  const r = await fetch(url, { headers: { 'user-agent': UA, range: 'bytes=0-131071' }, signal: AbortSignal.timeout(10000) });
+  if (!r.ok) return 0;
+  const parts = []; let n = 0;
+  for await (const c of r.body) { parts.push(c); n += c.length; if (n >= 131072) break; }
+  return imageSize(Buffer.concat(parts))?.[0] || 0;
+}
+// Photos narrower than this look blurry on a card: look for a bigger one. w is the known width.
+const SHARP = 640;
+async function sharpen(items, old, report) {
+  const before = new Map(old.map(i => [i.id, i]));
+  for (const i of items) { const p = before.get(i.id); if (p?.w) { i.w = p.w; if (p.img) i.img = p.img; } }
+  const queue = items.filter(i => i.img && !i.w); let small = 0, better = 0; const total = queue.length;
+  await Promise.all(Array.from({ length: 16 }, async () => {
+    for (let i; (i = queue.shift());) {
+      try {
+        if (/ytimg\.com\/vi/.test(i.img)) {
+          const id = i.img.match(/\/vi(?:_webp)?\/([\w-]{11})/)?.[1], big = `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`, w = id ? await photoWidth(big) : 0;
+          if (w >= SHARP) { i.img = big; i.w = w; better++; } else i.w = 480;
+          continue;
+        }
+        const w = await photoWidth(i.img); if (!w) continue; // could not measure: try again next time
+        i.w = w; if (w >= SHARP) continue;
+        small++;
+        const alt = await pagePhoto(i.link).catch(() => ''), aw = alt && alt !== i.img ? await photoWidth(alt) : 0;
+        if (aw > w) { i.img = alt; i.w = aw; better++; }
+      } catch {}
+    }
+  }));
+  report.push(`sharpness: ${total} checked, ${small} small article photos, ${better} replaced with a bigger one, ${items.filter(i => i.img && i.w && i.w < SHARP).length} still small`);
+}
+
+// Video length needs a free YouTube Data API key (repo secret YOUTUBE_KEY); without it no length is shown.
+async function addLengths(items, old, report) {
+  const known = new Map(old.filter(i => i.yt && i.len).map(i => [i.yt, i.len]));
+  for (const i of items) if (known.has(i.yt)) i.len = known.get(i.yt);
+  const key = process.env.YOUTUBE_KEY; if (!key) return;
+  const todo = [...new Set(items.filter(i => i.yt && !i.len).map(i => i.yt))]; const len = {};
+  try {
+    for (let n = 0; n < todo.length; n += 50) {
+      const r = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=contentDetails&id=${todo.slice(n, n + 50).join(',')}&key=${key}`, { signal: AbortSignal.timeout(15000) });
+      if (!r.ok) throw new Error('HTTP ' + r.status); // never print the URL: it holds the key
+      for (const v of (await r.json()).items || []) {
+        const m = v.contentDetails?.duration?.match(/^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/);
+        if (m) len[v.id] = (+m[1] || 0) * 86400 + (+m[2] || 0) * 3600 + (+m[3] || 0) * 60 + (+m[4] || 0);
+      }
+    }
+  } catch (e) { report.push('FAIL video lengths: ' + e.message.replaceAll(key, '***')); }
+  for (const i of items) if (len[i.yt]) i.len = len[i.yt];
+  report.push(`video lengths: ${items.filter(i => i.len).length} of ${items.filter(i => i.yt).length}`);
+}
+
+// Next update by Manila time (UTC+8). A run starts up to about an hour before the time it is for.
 function nextRun(d = new Date()) {
-  const m = new Date(d.getTime() + 8 * 3600e3); const h = m.getUTCHours();
-  const nh = [6, 12, 18, 24].find(x => x > h);
+  const m = new Date(d.getTime() + 8 * 3600e3), h = m.getUTCHours() + m.getUTCMinutes() / 60;
+  const nh = [7, 12, 19, 24, 31].find(x => x > h + 1.1);
   m.setUTCHours(nh, 0, 0, 0); return new Date(m.getTime() - 8 * 3600e3).toISOString();
 }
 
@@ -202,12 +280,18 @@ for (const r in regions) if (!regions[r].length && prev.regions?.[r]) regions[r]
 for (const r of ['PH', 'World']) regions[r] = carry(regions[r], prev.regions?.[r] || []);
 for (const r of ['PH', 'World']) {
   await checkVideos(regions[r], prev.regions?.[r] || [], report);
+  const same = {};
+  for (const i of regions[r]) if (isYT(i.link)) { i.excerpt = videoText(i.excerpt); same[i.excerpt] = (same[i.excerpt] || 0) + 1; }
+  for (const i of regions[r]) if (same[i.excerpt] > 2) i.excerpt = ''; // the same text on many videos describes the show, not the story
   await addPhotos(regions[r], prev.regions?.[r] || [], report);
+  await sharpen(regions[r], prev.regions?.[r] || [], report);
+  await addLengths(regions[r], prev.regions?.[r] || [], report);
   report.push(`${r}: ${regions[r].filter(i => i.img || i.yt).length} of ${regions[r].length} stories have a picture`);
 }
 const now = new Date().toISOString();
 await fs.mkdir(ROOT + 'data', { recursive: true });
 await fs.writeFile(ROOT + 'data/news.json', JSON.stringify({ updated: now, next: nextRun(), regions }));
+await fs.writeFile(ROOT + 'data/status.json', JSON.stringify({ updated: now, next: nextRun() }));
 
 // ---- Steam sales (store prices for the chosen country) ----
 const cc = src.steam?.country || 'ph';

@@ -1,11 +1,12 @@
 name: Update news
 on:
   schedule:
-    # 6 AM, 12 noon, 6 PM and 12 midnight Manila time (UTC+8)
-    - cron: '0 22 * * *'
-    - cron: '0 4 * * *'
-    - cron: '0 10 * * *'
-    - cron: '0 16 * * *'
+    # For 7 AM, 12 noon, 7 PM and 12 midnight Manila time (UTC+8). GitHub usually starts
+    # these 30 to 50 minutes late, so each one is set about an hour early.
+    - cron: '5 22 * * *'
+    - cron: '5 3 * * *'
+    - cron: '5 10 * * *'
+    - cron: '5 15 * * *'
   workflow_dispatch:
   push:
     paths-ignore: ['data/**']
@@ -25,6 +26,7 @@ jobs:
       - run: node scripts/update.mjs
         env:
           ITAD_KEY: ${{ secrets.ITAD_KEY }}
+          YOUTUBE_KEY: ${{ secrets.YOUTUBE_KEY }}
       - name: Save new data
         run: |
           git config user.name "wired-bot"

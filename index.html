@@ -40,16 +40,22 @@ kbd{font:500 12px var(--sans);border:1px solid var(--line);border-bottom-width:2
 .tkin i{color:var(--line);font-style:normal;margin:0 14px}
 @keyframes tick{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.tkin{animation:none}.tk{overflow-x:auto}}
-.shell{display:grid;grid-template-columns:232px minmax(0,1fr) 300px;gap:16px;padding:0 24px 48px;align-items:start}
-.side,.panel{position:sticky;top:76px;padding-top:12px}
-.panel{max-height:calc(100vh - 76px);overflow-y:auto;overscroll-behavior:contain;padding-right:6px;scrollbar-width:thin;scrollbar-color:#2B3140 transparent}
-.side h4,.panel h4{font:600 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 8px 12px}
-.nav{display:flex;flex-direction:column;gap:2px;margin-bottom:22px}
-.nav button{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:8px;color:var(--body);font-weight:500;text-align:left;width:100%}
-.nav button[aria-current=page]{background:var(--card);color:var(--text);box-shadow:inset 3px 0 var(--amber)}
-.nav button:hover{background:var(--card)}
-.nav svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linejoin:round}
-.nav .n{margin-left:auto;font-size:12px;color:var(--muted)}
+.shell{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;padding:0 24px 48px;align-items:start}
+.panel{position:sticky;top:132px;padding-top:12px}
+.panel{max-height:calc(100vh - 132px);overflow-y:auto;overscroll-behavior:contain;padding-right:6px;scrollbar-width:thin;scrollbar-color:#2B3140 transparent}
+.panel h4{font:600 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 8px 12px}
+.bar{position:sticky;top:75px;z-index:4;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;height:57px;padding:0 24px}
+.seg{display:flex;flex:none;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:3px}
+.seg button{height:36px;padding:0 16px;border-radius:6px;color:var(--muted);font-weight:600;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--text);color:var(--bg)}
+.pills{display:flex;gap:8px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;padding:3px 2px}
+.pills::-webkit-scrollbar{display:none}
+.pill{display:flex;align-items:center;gap:8px;flex:none;height:38px;padding:0 14px;border:1px solid var(--line);border-radius:19px;color:var(--body);font-weight:500;font-size:14px;white-space:nowrap}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.pill svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linejoin:round}
+.pill:hover{background:var(--card);color:var(--text)}
+.pill[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:#1A1306;font-weight:600}
+.pill[aria-pressed=true] i{background:#1A1306}
 .feed{padding-top:12px;min-width:0}
 .pagehead{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}.pagehead h2{font:700 24px var(--serif)}.pagehead span{font-size:13px;color:var(--muted)}
 .ph{background:linear-gradient(135deg,#2B3140,#1D222C);border-radius:8px;overflow:hidden;position:relative;display:block;width:100%}
@@ -96,6 +102,7 @@ h3 a{text-decoration:none}h3 a:hover{text-decoration:underline;text-underline-of
 .sp:first-of-type{border-top:0}.sp:hover{text-decoration:underline}.sp small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
 .empty{padding:40px 12px;text-align:center;color:var(--muted)}
 footer{margin-top:40px;padding:20px 24px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between}
+.fresh{position:fixed;left:50%;top:146px;transform:translateX(-50%);z-index:6;height:42px;padding:0 18px;border-radius:21px;background:var(--amber);color:#1A1306;font-weight:600;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.5);white-space:nowrap}.fresh[hidden]{display:none}
 .btt{position:fixed;right:24px;bottom:24px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:18px;display:none}.btt.show{display:block}
 .dim{overflow-y:auto;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:20;display:none;place-items:center;padding:20px}.dim.open{display:grid}
 .modal{background:var(--card);border:1px solid var(--line);border-radius:12px;width:min(860px,100%);overflow:hidden}
@@ -119,6 +126,7 @@ button.sr{width:100%;text-align:left;padding:0}.sr+.sr{margin-top:4px}
 .modal iframe,.modal video{display:block}.vb p{font-size:13px;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vb .x{width:40px;height:40px;margin:-6px -6px 0 0;border-radius:8px;font-size:24px;line-height:1;color:var(--muted)}.vb .x:hover{background:#222630;color:var(--text)}
 .vb a{display:inline-flex;align-items:center;height:36px;padding:0 12px;border:1px solid var(--line);border-radius:8px;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap}.vb a:hover{background:#222630}
 .vb .acts{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.len{position:absolute;right:8px;bottom:8px;z-index:1;background:rgba(0,0,0,.78);color:#fff;font-size:12px;font-weight:600;padding:1px 7px;border-radius:4px;font-variant-numeric:tabular-nums}
 .tr .pv:after{content:"";position:absolute;inset:0;margin:auto;width:22px;height:22px;border-radius:50%;background:var(--amber)}
 .tr .pv:before{content:"";position:absolute;z-index:1;left:50%;top:50%;margin:-5px 0 0 -3px;border-left:8px solid #1A1306;border-top:5px solid transparent;border-bottom:5px solid transparent}.modal iframe,.modal video{width:100%;height:100%;border:0}
 .cur{outline:2px solid var(--amber);outline-offset:2px}
@@ -126,12 +134,11 @@ button.sr{width:100%;text-align:left;padding:0}.sr+.sr{margin-top:4px}
  .topr{order:3}
  .top{flex-wrap:wrap;padding:12px 16px}.topr{flex-basis:100%;justify-content:space-between}.upd{text-align:right}
  .shell{grid-template-columns:minmax(0,1fr);padding:0 16px 48px;gap:0}
- .side{position:static;padding-top:12px}.side h4{display:none}
- .side .nav{flex-direction:row;overflow-x:auto;margin-bottom:8px;scrollbar-width:none}.side .nav button{width:auto;white-space:nowrap;min-height:40px;border:1px solid var(--line)}
+ .fresh{top:68px}.top{position:static}.bar{top:0;padding:0 16px;gap:10px}
  .panel{position:static;max-height:none;overflow:visible;padding:0}.ticker{padding:0 16px}
- .lead h3{font-size:24px}
+ 
 }
-@media (max-width:640px){.topr{flex-wrap:wrap;gap:8px}.upd{flex-basis:100%;text-align:left}.card:not(.slim){display:grid;grid-template-columns:116px minmax(0,1fr)}.card:not(.slim) .ph{aspect-ratio:auto;height:100%;min-height:92px}.card:not(.slim) .ph img{position:absolute;inset:0}.card h3{font-size:16px}.card:not(.slim) .cap{display:none}.card:not(.slim) .oi,.card:not(.slim) .new{display:none}.card .playb:after{transform:scale(.7)}.card .playb:before{transform:scale(.7)}.lead h3{font-size:22px}kbd{display:none}.btt{right:14px;bottom:14px}}
+@media (max-width:640px){.seg button{padding:0 11px}.topr{flex-wrap:wrap;gap:8px}.upd{flex-basis:100%;text-align:left}.card:not(.slim){display:grid;grid-template-columns:116px minmax(0,1fr)}.card:not(.slim) .ph{aspect-ratio:auto;height:100%;min-height:92px}.card:not(.slim) .ph img{position:absolute;inset:0}.card h3{font-size:16px}.card:not(.slim) .cap{display:none}.card:not(.slim) .oi,.card:not(.slim) .new{display:none}.card .playb:after{transform:scale(.7)}.card .playb:before{transform:scale(.7)}.lead h3{font-size:22px}kbd{display:none}.btt{right:14px;bottom:14px}}
 </style>
 </head>
 <body>
@@ -143,13 +150,14 @@ button.sr{width:100%;text-align:left;padding:0}.sr+.sr{margin-top:4px}
  </div>
  <button class="gear" data-act="settings" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24"><path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.3a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.8l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.3a2 2 0 0 1 1 1.7v.2a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.3a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.8v-.5a2 2 0 0 1 1-1.7l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.3a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
 </header>
+<nav class="bar" aria-label="Filter stories" id="side"></nav>
 <div class="ticker"><span class="latest">LATEST</span><div class="tk"><div class="tkin" id="tk"></div></div></div>
 <div class="shell">
- <nav class="side" aria-label="Sections" id="side"></nav>
  <main class="feed" id="main"><div class="empty">Loading Wired…</div></main>
  <aside class="panel" id="panel" aria-label="Side panel"></aside>
 </div>
-<footer><span>Headlines link to the original publishers. Each card credits its outlet.</span><span id="sched">Updates at 6 AM, 12 noon, 6 PM and 12 midnight, Philippine time.</span><span>Not listed on search engines.</span></footer>
+<footer><span>Headlines link to the original publishers. Each card credits its outlet.</span><span id="sched">Updates at 7 AM, 12 noon, 7 PM and 12 midnight, Philippine time.</span><span>Not listed on search engines.</span></footer>
+<button class="fresh" id="fresh" data-act="fresh" hidden>Show new stories</button>
 <button class="btt" id="btt" aria-label="Back to top">↑</button>
 <div class="dim" id="dim"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
 <script>
@@ -158,7 +166,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const safe=u=>typeof u==='string'&&u.startsWith('https://')?u:'';
 const store={get(k,d){try{const v=localStorage.getItem('wired.'+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem('wired.'+k,JSON.stringify(v))}catch{}}};
-const VERSION=9; // keep equal to the number in sw.js CACHE
+const VERSION=10; // keep equal to the number in sw.js CACHE
 const TOPICS=[['Politics','Politics and Government','politics'],['Business','Business and Economy','business'],['Tech','Tech and Science','tech'],['Entertainment','Entertainment and Sports','ent']];
 const topicOf=c=>c==='Sports'?'Entertainment':c;
 const tcolor=c=>{const t=TOPICS.find(t=>t[0]===topicOf(c));return `var(--${t?t[2]:'gen'})`};
@@ -202,12 +210,13 @@ function meta(i){
   const n=outlets(i);
   return `${n>1?`<div class="rep">Reported by ${n} outlets</div>`:''}<div class="meta">${icon(i)}<a href="${esc(safe(i.link))}" target="_blank" rel="noopener">${esc(i.source)}</a><span title="${esc(rel(i.time))}">${esc(relShort(i.time))}</span>${i.isNew?'<span class="new">NEW</span>':''}<button class="sv ${isSaved(i.id)?'on':''}" data-act="save" data-id="${esc(i.id)}" aria-label="${isSaved(i.id)?'Remove from saved':'Save'}">${ico.bm}</button></div>`;
 }
+const clock=n=>{const h=Math.floor(n/3600),m=Math.floor(n%3600/60),x=String(n%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`};
 function card(i,lead){
   const vid=i.yt||safe(i.video),im=bad.has(i.id)?'':safe(i.img);
   const title=`<h3><a ${pl(i)}href="${esc(safe(i.link))}" target="_blank" rel="noopener">${esc(i.title)}</a></h3>`;
   const cap=caption(i.excerpt);
   let media='';
-  if(vid)media=`<button class="ph playb" data-act="play" data-id="${esc(i.id)}" aria-label="Play video" >${im?img(i):''}</button>`;
+  if(vid)media=`<button class="ph playb" data-act="play" data-id="${esc(i.id)}" aria-label="Play video" >${im?img(i):''}${i.len?`<span class="len">${clock(i.len)}</span>`:''}</button>`;
   else if(im)media=`<a class="ph" href="${esc(safe(i.link))}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">${img(i)}</a>`;
   const noPic=!media;
   return `<article class="${lead?'lead':'card'}${noPic?' slim':''}" data-id="${esc(i.id)}">${media}<div class="tx">${title}${cap?`<p class="cap">${esc(cap)}</p>`:''}${meta(i)}</div></article>`;
@@ -217,11 +226,14 @@ function trending(){
   return pool.sort((a,b)=>outlets(b)-outlets(a)||hasPic(b)-hasPic(a)||Date.parse(b.time)-Date.parse(a.time)).slice(0,5);
 }
 function renderSide(){
-  const nav=(a,v,label,on,extra='')=>`<button data-act="${a}" data-v="${v}" ${on?'aria-current="page"':''}>${extra}${label}</button>`;
-  const f=S.view==='feed';
-  $('#side').innerHTML=`<h4>Edition</h4><div class="nav">${nav('region','PH','Philippines',f&&S.region==='PH')}${nav('region','World','World',f&&S.region==='World')}</div>
-  <h4>Topics</h4><div class="nav">${TOPICS.map(t=>nav('topic',t[0],t[1],f&&S.topic===t[0],`<i style="width:9px;height:9px;border-radius:50%;background:var(--${t[2]})"></i>`)).join('')}</div>
-  <div class="nav">${nav('saved','saved','Saved',S.view==='saved',ico.bm)}${S.view==='saved'?'':''}</div>`;
+  const f=S.view==='feed',x=$('#side .pills')?.scrollLeft||0;
+  const pill=(act,v,label,on,extra='')=>`<button class="pill" data-act="${act}" data-v="${v}" aria-pressed="${on}">${extra}${label}</button>`;
+  const seg=(v,label)=>`<button data-act="region" data-v="${v}" aria-pressed="${f&&S.region===v}">${label}</button>`;
+  $('#side').innerHTML=`<div class="seg">${seg('PH','Philippines')}${seg('World','World')}</div>
+  <div class="pills">${pill('topic','All','All news',f&&S.topic==='All')}${TOPICS.map(t=>pill('topic',t[0],t[1],f&&S.topic===t[0],`<i style="--c:var(--${t[2]})"></i>`)).join('')}${pill('saved','saved','Saved',S.view==='saved',ico.bm)}</div>`;
+  const p=$('#side .pills');p.scrollLeft=x;
+  const on=p.querySelector('[aria-pressed=true]');
+  if(on){const a=on.getBoundingClientRect(),b=p.getBoundingClientRect();if(a.left<b.left)p.scrollLeft+=a.left-b.left-12;else if(a.right>b.right)p.scrollLeft+=a.right-b.right+40}
 }
 function renderPanel(){
   const tr=trending(),sp=items().filter(i=>i.category==='Sports').slice(0,5);
@@ -244,7 +256,7 @@ function drawFeed(){
   if(!list.length){m.innerHTML=`<div class="empty">No stories yet. Check back after the next update.</div>`;return}
   if(S.topic!=='All'){
     const l=list.filter(i=>topicOf(i.category)===S.topic),t=TOPICS.find(t=>t[0]===S.topic);
-    m.innerHTML=`<div class="pagehead"><h2>${esc(t[1])}</h2><span>${esc(regionName)}</span></div>${l.length?rows(picsFirst(l)):'<div class="empty">No stories in this topic yet.</div>'}`;return}
+    m.innerHTML=`${l.length?rows(picsFirst(l)):'<div class="empty">No stories in this topic yet.</div>'}`;return}
   const lead=list.find(i=>safe(i.img)&&!bad.has(i.id)&&!i.yt&&i.category!=='Sports')||list[0];
   m.innerHTML=rows(picsFirst(list.filter(i=>i!==lead)),lead);
 }
@@ -344,9 +356,10 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,v=b.dataset.v;
   if(a==='region'){store.set('region',v);go({region:v,topic:'All',view:'feed'})}
-  else if(a==='topic')go({topic:S.topic===v&&b.closest('.side')?'All':v,view:'feed'});
+  else if(a==='topic')go({topic:S.topic===v?'All':v,view:'feed'});
   else if(a==='settings'){S.from=b;settings()}
   else if(a==='close')closeModal();
+  else if(a==='fresh'){closeModal();q.value='';S.q='';S.view='feed';load().then(()=>scrollTo(0,0))}
   else if(a==='checkapp')checkApp();
   else if(a==='checknews')checkNews();
   else if(a==='outlet'){S.hide=S.hide.includes(v)?S.hide.filter(x=>x!==v):[...S.hide,v];store.set('hide',S.hide);b.setAttribute('aria-checked',!S.hide.includes(v));render()}
@@ -373,12 +386,27 @@ async function load(){
   let ok=true;
   try{const r=await fetch('data/news.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;S.news=await r.json();Object.values(S.news.regions).forEach(ready);S.err=''}
   catch{ok=false;S.err=S.news?'':'Couldn’t load stories. Check your connection and reload.'}
-  render();return ok;
+  $('#fresh').hidden=true;render();return ok;
 }
+// Every 3 minutes, ask for the tiny status file. New stories load by themselves at the top of the
+// feed; further down, a button offers them so the page does not jump while reading.
+let asking=false;
+async function lookForNews(){
+  if(asking||document.visibilityState!=='visible')return;asking=true;
+  try{
+    const r=await fetch('data/status.json?t='+Date.now(),{cache:'no-store'}),s=r.ok?await r.json():null;
+    if(!S.news)await load();
+    else if(s&&Date.parse(s.updated)>Date.parse(S.news.updated)){
+      if(S.view==='feed'&&scrollY<300&&!$('#dim').classList.contains('open'))await load();else $('#fresh').hidden=false;
+    }
+  }catch{}
+  asking=false;
+}
+setInterval(lookForNews,18e4);
 render();load();
 setInterval(()=>{if(document.visibilityState==='visible')renderHead()},6e4);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(!S.news||Date.now()>Date.parse(S.news.next)+5*6e4))load()});
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})).catch(()=>{}));
+document.addEventListener('visibilitychange',lookForNews);
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r?.update().catch(()=>{})})).catch(()=>{}));
 // A new version took over: reload once so the old page does not linger.
 if(navigator.serviceWorker?.controller)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!$('#dim .vid'))location.reload()},{once:true});
 }
