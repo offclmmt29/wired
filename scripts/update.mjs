@@ -261,6 +261,27 @@ function nextRun(d = new Date()) {
   m.setUTCHours(nh, 0, 0, 0); return new Date(m.getTime() - 8 * 3600e3).toISOString();
 }
 
+// NBA results and coming games, from ESPN's public scoreboard. Days there follow US Eastern time.
+async function readNba() {
+  const day = n => new Date(Date.now() - 5 * 3600e3 + n * 864e5).toISOString().slice(0, 10).replaceAll('-', '');
+  const days = await Promise.all([-2, -1, 0, 1, 2].map(n => get(`https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=${day(n)}`, true)));
+  const games = [...new Map(days.flatMap(d => d.events || []).map(e => [e.id, e])).values()].map(e => {
+    const team = side => { const c = e.competitions[0].competitors.find(x => x.homeAway === side); return { name: c.team.shortDisplayName, logo: c.team.logo || '', score: +c.score || 0 }; };
+    return { time: new Date(e.date).toISOString(), state: e.status.type.completed ? 'final' : e.status.type.state, away: team('away'), home: team('home'), link: e.links?.[0]?.href || '' };
+  }).sort((a, b) => a.time.localeCompare(b.time));
+  return {
+    results: games.filter(g => g.state === 'final').reverse().slice(0, 15),
+    next: games.filter(g => g.state === 'pre').slice(0, 15).map(({ time, away, home, link }) => ({ time, away: { name: away.name, logo: away.logo }, home: { name: home.name, logo: home.logo }, link })),
+    at: new Date().toISOString(),
+  };
+}
+
+// If a source fails, the last good copy stays for a while and is then dropped rather than shown out of date.
+async function side(name, read, old, days, report) {
+  try { const v = await read(); report.push(`ok   ${name}`); return v; }
+  catch (e) { report.push(`FAIL ${name}: ${e.message}`); return old && Date.now() - Date.parse(old.at) < days * 864e5 ? old : null; }
+}
+
 let prev = {};
 try { prev = JSON.parse(await fs.readFile(ROOT + 'data/news.json', 'utf8')); } catch {}
 const seen = new Set(Object.values(prev.regions || {}).flat().map(i => i.id));
@@ -288,9 +309,10 @@ for (const r of ['PH', 'World']) {
   await addLengths(regions[r], prev.regions?.[r] || [], report);
   report.push(`${r}: ${regions[r].filter(i => i.img || i.yt).length} of ${regions[r].length} stories have a picture`);
 }
+const nba = await side('NBA', readNba, prev.nba, 2, report);
 const now = new Date().toISOString();
 await fs.mkdir(ROOT + 'data', { recursive: true });
-await fs.writeFile(ROOT + 'data/news.json', JSON.stringify({ updated: now, next: nextRun(), regions }));
+await fs.writeFile(ROOT + 'data/news.json', JSON.stringify({ updated: now, next: nextRun(), regions, nba }));
 await fs.writeFile(ROOT + 'data/status.json', JSON.stringify({ updated: now, next: nextRun() }));
 
 // ---- Steam sales (store prices for the chosen country) ----
