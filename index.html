@@ -167,10 +167,7 @@ button.sr{width:100%;text-align:left;padding:0}.sr+.sr{margin-top:4px}
 .vers,.upn{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;font-size:13px;color:var(--muted)}.vers small{width:100%}.lnk{color:var(--amber);font-weight:600;text-align:left}.upn .pill,.vers .pill{height:32px;font-size:12px}
 .tc{cursor:pointer}.nw{right:auto!important;left:8px}
 /* Trailer card: thumbnail on top, separate information section below. 4px spacing scale. */
-.collage{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));grid-auto-rows:2px;column-gap:14px;grid-auto-flow:dense}
-.collage .vc.xl{grid-column:span 2}
-@media(max-width:640px){.collage{grid-template-columns:repeat(2,1fr)}}
-.collage .vc{align-self:start;margin-bottom:14px}
+.collage{position:relative}.collage .vc{position:absolute;margin:0}
 .vc{container-type:inline-size;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:border-color .15s;text-align:left}
 .vc:hover{border-color:var(--amber)}
 .vc .thumb{position:relative;aspect-ratio:16/9;background:#1D222C;display:block;width:100%;flex:none;overflow:hidden}
@@ -179,12 +176,12 @@ button.sr{width:100%;text-align:left;padding:0}.sr+.sr{margin-top:4px}
 .vc .nw{position:absolute;left:8px;top:8px;right:auto!important}
 .vc .info{flex:1;display:flex;flex-direction:column;padding:12px 5px 4px 14px;border-top:1px solid var(--line)}
 .vc .ch{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.02em;color:var(--amber);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:9px}
-.vc .ttl{font:700 20px/24px var(--serif);margin-top:4px;padding-right:9px;min-height:48px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--text)}
-.vc.xl .ttl{font-size:24px;line-height:28px;min-height:56px}
-.vc .foot{margin-top:auto;padding-top:4px;display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:40px}
+.vc .ttl{font:700 20px/24px var(--serif);margin-top:4px;padding-right:9px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--text)}
+.vc.xl .ttl{font-size:24px;line-height:28px}
+.vc .foot{margin-top:auto;padding-top:2px;display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:40px}
 .vc .meta{font-size:12px;line-height:16px;color:var(--muted)}
 .vc .tsv{position:static;width:36px;height:36px;background:none;border:0;border-radius:8px;display:grid;place-items:center;flex:none}.vc .tsv svg{stroke:var(--muted);fill:none}.vc .tsv:hover{background:#222630}.vc .tsv.on svg{fill:var(--amber);stroke:var(--amber)}
-@container (max-width:200px){.vc .meta{font-size:11px;white-space:nowrap}.vc .ttl{font-size:17px;line-height:22px;min-height:44px}}
+@container (max-width:200px){.vc .meta{font-size:11px;white-space:nowrap}.vc .ttl{font-size:17px;line-height:22px}}
 .mgrid.t2 .vc{align-self:start}
 .mgrid.t2{grid-template-columns:repeat(2,1fr);gap:18px;margin-bottom:8px}.mgrid.t3{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
 .hero{position:relative;aspect-ratio:21/9;border-radius:14px;overflow:hidden;border:1px solid var(--line);cursor:pointer;margin:6px 0 18px;background:#1D222C}.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .4s}.hero:hover img{transform:scale(1.03)}
@@ -226,7 +223,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const safe=u=>typeof u==='string'&&u.startsWith('https://')?u:'';
 const store={get(k,d){try{const v=localStorage.getItem('wired.'+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem('wired.'+k,JSON.stringify(v))}catch{}}};
-const VERSION=22; // keep equal to the number in sw.js CACHE
+const VERSION=23; // keep equal to the number in sw.js CACHE
 const TOPICS=[['Politics','Politics and Government','politics'],['Business','Business and Economy','business'],['Tech','Tech and Science','tech'],['Entertainment','Entertainment and Sports','ent']];
 const topicOf=c=>c==='Sports'?'Entertainment':c;
 const tcolor=c=>{const t=TOPICS.find(t=>t[0]===topicOf(c));return `var(--${t?t[2]:'gen'})`};
@@ -436,7 +433,27 @@ const vdate=t=>new Date(t.time).toLocaleDateString('en-US',{timeZone:PH_TZ,month
 const vcard=(g,size)=>{const t=g[0],v=gviews(g);return `<div class="vc ${size||''}" data-act="trail" data-id="${esc(t.yt)}" role="button" tabindex="0"><div class="thumb"><img src="${tthumb(t,size==='xl'?'maxresdefault':'hqdefault')}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${tthumb(t,'hqdefault')}'">${fresh2(t)?'<span class="nw">NEW</span>':''}</div><div class="info"><div class="ch">${esc(t.channel)}</div><h3 class="ttl">${esc(clean(t.title))}</h3><div class="foot"><span class="meta">${esc(vdate(t))}${v?' · '+vfmt(v)+' views':''}${g.length>1?' · '+g.length+' versions':''}</span>${tsave(t)}</div></div></div>`};
 const tcard=g=>vcard(g,'xl'),ccard=({g,size})=>vcard(g,size);
 // Cards have different heights; give each one a number of 2px grid rows so the collage packs without gaps.
-function pack(){document.querySelectorAll('.collage .vc').forEach(el=>{el.style.gridRowEnd='';el.style.gridRowEnd='span '+Math.ceil((el.offsetHeight+14)/2)})}
+function pack(){
+  // Seamless packing: cards go in date order into the shortest column. A double-width card waits for two
+  // neighbouring columns of nearly equal height, and small cards from just behind it fill the difference.
+  const box=document.querySelector('.collage');if(!box)return;
+  const G=14,W=box.clientWidth,n=W<=640?2:Math.max(1,Math.floor((W+G)/(220+G))),cw=(W-(n-1)*G)/n;
+  const q=[...box.querySelectorAll('.vc')];q.forEach(el=>{const x=el.classList.contains('xl')&&n>1;el.dataset.sp=x?2:1;el.style.width=(x?2*cw+G:cw)+'px'});
+  const hs=q.map(el=>el.offsetHeight),H=new Array(n).fill(0),rest=q.map((el,i)=>i);
+  const put=(i,c)=>{const sp=+q[i].dataset.sp,top=Math.max(...H.slice(c,c+sp));q[i].style.left=c*(cw+G)+'px';q[i].style.top=top+'px';for(let k=c;k<c+sp;k++)H[k]=top+hs[i]+G};
+  while(rest.length){
+    const i=rest[0];
+    if(+q[i].dataset.sp===1){let c=0;for(let k=1;k<n;k++)if(H[k]<H[c]-1)c=k;put(i,c);rest.shift();continue}
+    let c=0,d=1e9;for(let k=0;k<n-1;k++){const x=Math.abs(H[k]-H[k+1]);if(x<d){d=x;c=k}}
+    if(d>40){
+      const lo=H[c]<H[c+1]?c:c+1;let best=-1,bd=d;
+      for(let j=1;j<Math.min(rest.length,14);j++){const s=rest[j];if(+q[s].dataset.sp!==1)continue;const nd=Math.abs(d-hs[s]-G);if(nd<bd-20){bd=nd;best=j}}
+      if(best>0){const s=rest.splice(best,1)[0];put(s,lo);continue}
+    }
+    put(i,c);rest.shift();
+  }
+  box.style.height=(Math.max(...H)-G)+'px';
+}
 let pk;addEventListener('resize',()=>{clearTimeout(pk);pk=setTimeout(pack,120)});
 // "What's new on Netflix": posters from data/netflix.json when it has titles; otherwise Netflix's own trailers.
 function netflixList(){
