@@ -396,6 +396,35 @@ async function updateMovies() {
 }
 try { await updateMovies(); } catch (e) { console.log('Movies FAIL: ' + e.message); }
 
+// ---- Studio trailers from YouTube channels (sources.json "trailers"). No key needed: each channel's
+// public feed is read; the channel id is found from its handle page and remembered in data/trailers.json. ----
+async function updateTrailers() {
+  const list = src.trailers || []; if (!list.length) return;
+  const file = ROOT + 'data/trailers.json'; let old = {}; try { old = JSON.parse(await fs.readFile(file, 'utf8')); } catch {}
+  const ids = { ...(old.channels || {}) }, out = [], log = [];
+  await Promise.all(list.map(async c => {
+    try {
+      if (!ids[c.handle]) {
+        const html = await get('https://www.youtube.com/@' + c.handle, false, { 'accept-language': 'en-US' });
+        const m = html.match(/feeds\/videos\.xml\?channel_id=(UC[\w-]{22})/) || html.match(/"channelId":"(UC[\w-]{22})"/);
+        if (!m) throw new Error('no channel id'); ids[c.handle] = m[1];
+      }
+      const xml = await get('https://www.youtube.com/feeds/videos.xml?channel_id=' + ids[c.handle]);
+      for (const b of xml.match(/<entry\b[\s\S]*?<\/entry>/gi) || []) {
+        const title = strip(tag(b, 'title')), yt = tag(b, 'yt:videoId'), time = Date.parse(tag(b, 'published'));
+        if (yt && /trailer|teaser|official clip/i.test(title) && !/reaction|breakdown|review/i.test(title) && Date.now() - time < 60 * 864e5)
+          out.push({ yt, title, channel: c.name, time: new Date(time).toISOString() });
+      }
+      log.push('ok ' + c.name);
+    } catch (e) { log.push(`FAIL ${c.name}: ${e.message}`); }
+  }));
+  console.log('Trailers: ' + log.join('; '));
+  if (!out.length) return; // keep the last good list
+  const seen = new Set(), trailers = out.sort((a, b) => Date.parse(b.time) - Date.parse(a.time)).filter(t => !seen.has(t.yt) && seen.add(t.yt)).slice(0, 40);
+  await fs.writeFile(file, JSON.stringify({ updated: new Date().toISOString(), channels: ids, trailers }));
+}
+try { await updateTrailers(); } catch (e) { console.log('Trailers FAIL: ' + e.message); }
+
 // ---- Steam sales (store prices for the chosen country) ----
 const cc = src.steam?.country || 'ph';
 try {
