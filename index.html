@@ -173,7 +173,8 @@ button.sr{width:100%;text-align:left;padding:0}.sr+.sr{margin-top:4px}
 .tc .tp{aspect-ratio:16/9}.kd{position:absolute;left:8px;bottom:8px;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:#000a;color:#fff;border-radius:4px;padding:2px 7px}.nw{position:absolute;right:8px;top:8px;font-size:10px;font-weight:700;background:var(--amber);color:#1A1306;border-radius:4px;padding:2px 6px}
 .tc .mt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.tc:hover .mt{color:var(--amber)}
 .mhead{margin-top:26px}.mhead h2{display:flex;align-items:center;gap:10px}.mhead h2:before{content:'';width:4px;height:22px;background:var(--amber);border-radius:2px}
-.nfr{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,260px);gap:14px;overflow-x:auto;padding-bottom:8px;scrollbar-width:thin;scrollbar-color:#2B3140 transparent}.nf{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;text-decoration:none;color:inherit;display:block}.nf:hover{border-color:#E50914}.nfi{aspect-ratio:16/9;background:linear-gradient(135deg,#3a0a0e,#14090a)}.nfi img{width:100%;height:100%;object-fit:cover;display:block}.nft{padding:10px 12px}.nft b{font:600 14px/1.3 var(--sans);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.nft small{color:var(--muted);font-size:11px}
+.carw{position:relative}.nfr{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,250px);gap:14px;overflow:hidden;scroll-behavior:smooth}.nfr:has(.pst){grid-auto-columns:150px}.nf{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;display:block;cursor:pointer}.nf:hover{border-color:#E50914}.nfi{aspect-ratio:16/9;background:linear-gradient(135deg,#3a0a0e,#14090a)}.nf.pst .nfi{aspect-ratio:2/3}.nfi img{width:100%;height:100%;object-fit:cover;display:block}.nft{padding:9px 11px}.nft b{font:600 14px/1.3 var(--sans);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.nft small{color:var(--muted);font-size:11px}
+.car{position:absolute;top:50%;margin-top:-22px;width:44px;height:44px;border-radius:50%;background:#0F1115ee;border:1px solid var(--line);font-size:26px;line-height:1;z-index:3;display:grid;place-items:center;padding-bottom:3px}.car:hover:not(:disabled){background:var(--amber);color:#1A1306;border-color:var(--amber)}.car:disabled{opacity:0;pointer-events:none}.car.prev{left:-12px}.car.next{right:-12px}
 .mrow.tt{align-items:flex-start}.mrow.tt .th{width:80px;height:45px}
 @media(max-width:640px){.mfeat,.mmod{grid-template-columns:1fr}.mfeat .mp,.mmod .mp{max-width:200px}}
 </style>
@@ -203,7 +204,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const safe=u=>typeof u==='string'&&u.startsWith('https://')?u:'';
 const store={get(k,d){try{const v=localStorage.getItem('wired.'+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem('wired.'+k,JSON.stringify(v))}catch{}}};
-const VERSION=17; // keep equal to the number in sw.js CACHE
+const VERSION=18; // keep equal to the number in sw.js CACHE
 const TOPICS=[['Politics','Politics and Government','politics'],['Business','Business and Economy','business'],['Tech','Tech and Science','tech'],['Entertainment','Entertainment and Sports','ent']];
 const topicOf=c=>c==='Sports'?'Entertainment':c;
 const tcolor=c=>{const t=TOPICS.find(t=>t[0]===topicOf(c));return `var(--${t?t[2]:'gen'})`};
@@ -410,14 +411,25 @@ function groups(){
 const tItem=t=>({id:'yt:'+t.yt,title:t.title,link:'https://www.youtube.com/watch?v='+t.yt,source:t.channel,site:'youtube.com',category:'Entertainment',time:t.time,yt:t.yt,img:tthumb(t,'hqdefault'),excerpt:'',region:'World'});
 const tsave=t=>`<button class="sv tsv ${isSaved('yt:'+t.yt)?'on':''}" data-act="save" data-id="yt:${esc(t.yt)}" aria-label="Save to watchlist" title="Save to watchlist">${ico.bm}</button>`;
 const tcard=g=>{const t=g[0];return `<div class="mv tc" data-act="trail" data-id="${esc(t.yt)}" role="button" tabindex="0"><div class="mp tp"><img src="${tthumb(t,'hqdefault')}" alt="" loading="lazy" onerror="this.remove()"><span class="kd">${kind(t.title)}${g.length>1?' · '+g.length+' versions':''}</span>${fresh2(t)?'<span class="nw">NEW</span>':''}${tsave(t)}</div><div class="mt">${esc(clean(t.title))}</div><div class="md">${esc(t.channel)} · ${esc(relShort(t.time))}</div></div>`};
-const ncard=i=>`<a class="nf" href="${esc(safe(i.link))}" target="_blank" rel="noopener"><div class="nfi">${safe(i.img)?`<img src="${esc(safe(i.img))}" alt="" loading="lazy" onerror="this.remove()">`:''}</div><div class="nft"><b>${esc(i.title)}</b><small>What's on Netflix · ${esc(relShort(i.time))}</small></div></a>`;
+// "What's new on Netflix": posters from data/netflix.json when it has titles; otherwise Netflix's own trailers.
+function netflixList(){
+  if(S.netflix.length)return {poster:true,l:S.netflix.map(i=>({title:i.title,img:i.poster,sub:(i.type||'')+(i.date?' · '+new Date(i.date+'T00:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'}):'')}))};
+  const seen=new Set(),l=[];for(const g of groups()){const t=g.find(x=>/netflix/i.test(x.channel));if(!t)continue;const k=gkey(t);if(seen.has(k))continue;seen.add(k);l.push({title:clean(t.title),img:tthumb(t,'hqdefault'),sub:kind(t.title)+' · '+relShort(t.time),yt:t.yt})}
+  return {poster:false,l};
+}
+const ncard=(i,p)=>`<div class="nf${p?' pst':''}" data-act="nflx" data-title="${esc(i.title)}" ${i.yt?`data-id="${esc(i.yt)}" `:''}role="button" tabindex="0"><div class="nfi"><img src="${esc(i.img)}" alt="" loading="lazy" onerror="this.remove()"></div><div class="nft"><b>${esc(i.title)}</b><small>${esc(i.sub)}</small></div></div>`;
+function nflxRow(){
+  const {poster,l}=netflixList();if(!l.length)return '';
+  return `<div class="mhead"><h2>What's new on Netflix</h2><span class="msub">${poster?'Released in the last 60 days':'Latest trailers from Netflix'}</span></div>
+  <div class="carw"><button class="car prev" data-act="car" data-v="-1" aria-label="Previous" disabled>‹</button><div class="nfr">${l.slice(0,24).map(i=>ncard(i,poster)).join('')}</div><button class="car next" data-act="car" data-v="1" aria-label="Next">›</button></div>`;
+}
 function movieFeed(){
   const gs=groups();if(!gs.length)return '<div class="empty">No trailers yet. They load with the next update.</div>';
   const hero=gs[0][0],pair=gs.slice(1,3),rest=gs.slice(3);
   const sec=(h,s,body)=>`<div class="mhead"><h2>${h}</h2><span class="msub">${s}</span></div>${body}`;
   return `<div class="hero" data-act="trail" data-id="${esc(hero.yt)}" role="button" tabindex="0"><img src="${tthumb(hero,'maxresdefault')}" alt="" onerror="this.onerror=null;this.src='${tthumb(hero,'hqdefault')}'"><div class="hv"><span class="mtag">JUST DROPPED · ${esc(kind(hero.title)).toUpperCase()}</span><h3>${esc(clean(hero.title))}</h3><span class="msub">${esc(hero.channel)} · ${esc(relShort(hero.time))}</span></div></div>
   <div class="mgrid t2">${pair.map(tcard).join('')}</div>
-  ${S.netflix.length?sec("What's on Netflix",'New arrivals and news, from whats-on-netflix.com',`<div class="nfr">${S.netflix.slice(0,8).map(ncard).join('')}</div>`):''}
+  ${nflxRow()}
   ${sec('More trailers',gs.length+' movies and shows from the studios\' YouTube channels',`<div class="mgrid t3">${rest.map(tcard).join('')}</div>`)}`;
 }
 // Trailer pop-up: plays in the YouTube player and starts the next trailer when one ends.
@@ -450,6 +462,8 @@ document.addEventListener('click',e=>{
   const a=b.dataset.act,v=b.dataset.v;
   if(a==='tab'){q.value='';S.q='';go({tab:v,view:'feed'})}
   else if(a==='trail'){S.from=S.from||b;trailerModal(b.dataset.id)}
+  else if(a==='car'){const r=b.closest('.carw').querySelector('.nfr');r.scrollBy({left:+v*r.clientWidth*.85,behavior:'smooth'})}
+  else if(a==='nflx'){S.from=b;if(b.dataset.id)trailerModal(b.dataset.id);else{const t=S.trailers.find(x=>gkey(x)===gkey({title:b.dataset.title}));if(t)trailerModal(t.yt);else window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(b.dataset.title+' Netflix trailer'),'_blank','noopener')}}
   else if(a==='auto'){S.auto=!S.auto;store.set('auto',S.auto);b.setAttribute('aria-pressed',S.auto);b.textContent='Play next: '+(S.auto?'on':'off')}
   else if(a==='settings'){S.from=b;settings()}
   else if(a==='close')closeModal();
@@ -461,6 +475,8 @@ document.addEventListener('click',e=>{
   else if(a==='save'){const id=b.dataset.id;if(isSaved(id))S.saved=S.saved.filter(x=>x.id!==id);else{const it=byId(id);if(it)S.saved.unshift(it)}store.set('saved',S.saved);if(S.view==='saved')renderFeed();else{b.classList.toggle('on',isSaved(id))}}
   else if(a==='play'){if(b.href){if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault()}S.from=b;const it=byId(b.dataset.id);if(it&&(it.yt||safe(it.video)))play(it)}
 });
+const carState=r=>{const w=r.closest('.carw');w.querySelector('.prev').disabled=r.scrollLeft<4;w.querySelector('.next').disabled=r.scrollLeft+r.clientWidth>=r.scrollWidth-4};
+document.addEventListener('scroll',e=>{if(e.target.classList?.contains('nfr'))carState(e.target)},true);
 const q=$('#q');
 q.addEventListener('input',()=>{S.q=q.value;if(q.value.trim()){if(S.view!=='search'){S.view='search';renderSide()}}else if(S.view==='search'){S.view='feed';renderSide()}renderFeed()});
 q.addEventListener('keydown',e=>{if(e.key==='Escape'){q.value='';q.blur();S.q='';S.view='feed';render()}});
