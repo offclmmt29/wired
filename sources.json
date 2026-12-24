@@ -336,6 +336,18 @@
     {
       "name": "A24",
       "handle": "A24"
+    },
+    {
+      "name": "Warner Bros. Pictures",
+      "handle": "WarnerBros"
+    },
+    {
+      "name": "Warner Bros. Pictures",
+      "handle": "wbpictures"
+    },
+    {
+      "name": "Netflix",
+      "handle": "NetflixFilm"
     }
   ]
 }
