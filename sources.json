@@ -235,66 +235,6 @@
       "category": "Sports"
     }
   ],
-  "Gaming": [
-    {
-      "name": "IGN",
-      "site": "ign.com",
-      "feed": "https://feeds.feedburner.com/ign/all",
-      "order": 1
-    },
-    {
-      "name": "GameSpot",
-      "site": "gamespot.com",
-      "feed": "https://www.gamespot.com/feeds/mashup/",
-      "order": 2
-    },
-    {
-      "name": "PC Gamer",
-      "site": "pcgamer.com",
-      "feed": "https://www.pcgamer.com/rss/",
-      "order": 3
-    },
-    {
-      "name": "Eurogamer",
-      "site": "eurogamer.net",
-      "feed": "https://www.eurogamer.net/feed",
-      "order": 4
-    },
-    {
-      "name": "Polygon",
-      "site": "polygon.com",
-      "feed": "https://www.polygon.com/rss/index.xml",
-      "order": 5
-    },
-    {
-      "name": "Rock Paper Shotgun",
-      "site": "rockpapershotgun.com",
-      "feed": "https://www.rockpapershotgun.com/feed",
-      "order": 6
-    },
-    {
-      "name": "VGC",
-      "site": "videogameschronicle.com",
-      "feed": "https://www.videogameschronicle.com/feed/",
-      "order": 7
-    },
-    {
-      "name": "IGN (YouTube)",
-      "site": "ign.com",
-      "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UCKy1dAqELo0zrOtPkf0eTMw",
-      "order": 8
-    },
-    {
-      "name": "GameSpot (YouTube)",
-      "site": "gamespot.com",
-      "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UCbu2SsF-Or3Rsn3NxqODImw",
-      "order": 9
-    }
-  ],
-  "steam": {
-    "country": "ph",
-    "steamId": ""
-  },
   "_help": "Edit this list to change sources. order = which source wins when the same story is merged (lower first). category is optional; leave it out and Wired guesses from the headline.",
   "trailers": [
     {
