@@ -200,6 +200,47 @@ button.sr{width:100%;text-align:left;padding:0}.sr+.sr{margin-top:4px}
 .car{position:absolute;top:35%;margin-top:-26px;width:52px;height:52px;border-radius:50%;background:#0F1115ee;border:1px solid var(--line);font-size:26px;line-height:1;z-index:3;display:grid;place-items:center;padding-bottom:3px}.car:hover:not(:disabled){background:var(--amber);color:#1A1306;border-color:var(--amber)}.car:disabled{opacity:0;pointer-events:none}.car.prev{left:-12px}.car.next{right:-12px}
 .mrow.tt{align-items:flex-start}.mrow.tt .th{width:80px;height:45px}
 @media(max-width:640px){.mfeat,.mmod{grid-template-columns:1fr}.mfeat .mp,.mmod .mp{max-width:200px}}
+/* ---- Games tab (Steam): scoped to .gx and #sd ---- */
+.shell.gms{grid-template-columns:minmax(0,1fr)}.shell.gms .panel{display:none}
+.gx .pu{font-size:13px;color:var(--muted);margin:6px 0 0}
+.gx .major{display:block;margin:12px 0 4px;color:inherit;text-decoration:none}.gx .major h2{font:700 clamp(34px,4vw,56px)/1.1 var(--serif);color:var(--amber)}.gx .major:hover h2{text-decoration:underline;text-underline-offset:6px}
+.gx .saleend{margin:6px 0 16px;font-size:17px;color:var(--body)}.gx .saleend b{color:var(--amber);font-weight:600}
+.gx .hc{container-type:inline-size}.gx .hcv{overflow:hidden;border-radius:14px}.gx .hct{display:flex;transition:transform .45s ease}
+.gx .hs .hi{aspect-ratio:21/9}.gx .hs .hi:after{display:none}.gx .hs .hi img{transition:none}
+.gx .hs .hb .hf{flex-wrap:wrap}
+.gx .hc .car{top:calc(21.4cqw - 25px);bottom:auto;margin:0;width:52px;height:52px;padding:0;opacity:.5;transition:opacity .2s;display:grid;place-items:center}.gx .hc .car:hover:not(:disabled){background:#0F1115ee;color:var(--text);border-color:var(--line);opacity:1}.gx .hc .car svg{display:block}.gx .hc .car.prev{left:14px}.gx .hc .car.next{right:14px}
+.gx .hdots{display:flex;justify-content:center;gap:8px;margin-top:14px}.gx .hdots i{width:8px;height:8px;border-radius:50%;background:#4a505c}.gx .hdots i.on{background:var(--amber)}
+.gx .gg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}@media(max-width:1000px){.gx .gg{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:700px){.gx .gg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.gx .jrow{display:grid;gap:16px}.gx .jrow+.jrow{margin-top:16px}
+.gx .morew{display:flex;justify-content:center;margin-top:16px}.gx .more{min-height:44px;padding:0 28px;border:1px solid var(--line);border-radius:22px;background:var(--card);font-weight:600;font-size:15px}.gx .more:hover{border-color:var(--amber);color:var(--amber)}
+.gx .gc .thumb:after{display:none}.gx .gc .thumb img{position:static;height:100%;top:auto}.gx .gc .nw{font-size:12px;padding:2px 7px}
+.gx .gc.big .ttl{font-size:26px;line-height:30px}.gx .gc.big .nw{font-size:18px;padding:4px 10px;border-radius:6px;left:12px;top:12px}.gx .gc.big .info{padding:16px 10px 8px 18px}.gx .gc.big .ch{font-size:13px}.gx .gc.big .now{font-size:22px}.gx .gc.big .old{font-size:15px}
+.gx .rate,.gx .when{font-size:13px;line-height:18px;margin-top:6px;padding-right:9px}.gx .rate{color:var(--muted)}.gx .rate b{font-weight:600}.gx .rate+.when{margin-top:2px}.gx .when{color:var(--body)}
+.gx .rate .pos,#sd .pos{color:#67c1f5}.gx .rate .mixd,#sd .mixd{color:#c9ad7e}.gx .rate .neg,#sd .neg{color:#d8704a}
+.gx .drop{display:inline-block;background:#1E3A32;color:#7FD3B7;font-weight:600;border-radius:4px;padding:2px 8px}
+.price{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-variant-numeric:tabular-nums;font-size:14px}.price .old{color:var(--muted);text-decoration:line-through;font-size:13px}.price .now{color:var(--amber);font-weight:700;font-size:16px}.price .reg{font-weight:700;font-size:16px;color:var(--text)}.price .meta{font-size:12px;color:var(--muted)}
+.chip{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.04em;border-radius:4px;padding:1px 7px;border:1px solid var(--line);margin-right:6px}.chip.c{color:#5BA58E;border-color:#2D5B4E}.chip.e{color:var(--amber);border-color:#6B4A18}
+.gx .gstate{border:1px dashed var(--line);border-radius:10px;padding:16px;color:var(--body)}.gx .gstate h3{font:700 18px var(--serif);margin-bottom:4px;color:var(--text)}
+.gx .gnote{margin-top:14px;font-size:13px;color:var(--muted)}
+#sd{padding:20px;background:rgba(0,0,0,.78)}
+.stm{width:min(1320px,100%);background:linear-gradient(180deg,#3d4d5f 0,#1f2a38 130px,#17202c 60%,#131922);border:1px solid #2f3f52;border-radius:8px;color:#c6d4df;font-family:'Motiva Sans',Arial,Helvetica,sans-serif;padding:16px 20px 18px}
+.stm .crumb{font-size:13px;color:#8f98a0}.stm .hd{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px}
+.stm h3{font:400 28px/1.2 'Motiva Sans',Arial,sans-serif;color:#fff;margin-top:2px}
+.stm .x{width:44px;height:44px;flex:none;border-radius:4px;font-size:28px;line-height:1;color:#c6d4df}.stm .x:hover{background:#ffffff1a;color:#fff}
+.stm .cols{display:grid;grid-template-columns:minmax(0,2.15fr) minmax(0,1fr);gap:18px}
+.stm .stage{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden;width:100%;display:block}.stm .stage img,.stm .stage video{width:100%;height:100%;object-fit:cover;display:block;background:#000}.stm .stage video{object-fit:contain}
+.stm .stage .pl{position:absolute;inset:0;margin:auto;width:72px;height:72px;border-radius:50%;background:#000a;display:grid;place-items:center}.stm .stage .pl:hover{background:#000d}.stm .stage .pl svg{width:30px;height:30px;fill:#fff;margin-left:5px}
+.stm .stage .msg{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:#000c;color:#fff;font-size:14px;padding:8px 14px;border-radius:4px;text-align:center;max-width:90%}.stm .stage .msg a{color:#67c1f5}
+.stm .strip{display:flex;gap:5px;overflow-x:auto;margin-top:5px;scrollbar-width:none}.stm .strip::-webkit-scrollbar{display:none}
+.stm .strip button{flex:0 0 calc((100% - 20px)/5);aspect-ratio:16/9;border:3px solid transparent;padding:0;background:#000;position:relative}.stm .strip button[aria-pressed=true]{border-color:#fff}.stm .strip img{width:100%;height:100%;object-fit:cover;display:block}.stm .strip .tv:after{content:'';position:absolute;inset:0;margin:auto;width:24px;height:24px;border-radius:50%;background:#000a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M9 6l10 6-10 6z'/%3E%3C/svg%3E") center/16px no-repeat}
+.stm .sbar{display:flex;align-items:center;justify-content:space-between;background:#0e151e;margin-top:5px;border-radius:3px;font-size:13px;color:#8f98a0}.stm .sbar button{width:56px;height:40px;background:#233c51;border-radius:3px;color:#c6d4df;font-size:22px;line-height:1}.stm .sbar button:hover{background:#66c0f4;color:#fff}
+.stm .sinfo{display:flex;flex-direction:column;font-size:15px}.stm .sinfo>img{width:100%;height:auto;display:block}.stm .sinfo p{margin:14px 0 18px;line-height:1.4;color:#c6d4df;font-size:15px;white-space:normal;overflow:visible}
+.stm .sinfo dl{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;font-size:14px;margin:0}.stm .sinfo dt{color:#8a96a3;font-size:12px;text-transform:uppercase;line-height:20px}.stm .sinfo dd{margin:0;line-height:20px}.stm .sinfo dd a{color:#67c1f5;text-decoration:none}.stm .sinfo dd a:hover{color:#fff}.stm .sinfo .gap{margin-top:8px}
+.stm .tagl{margin-top:auto;padding-top:16px;color:#8a96a3;font-size:13px}.stm .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.stm .tags span{background:#2a475e;color:#67c1f5;border-radius:3px;padding:3px 9px;font-size:13px}
+.stm .buy{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:14px;background:#0e151e;border-radius:4px;padding:10px 12px 10px 16px}.stm .buy .l{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.stm .buy small{color:#8a96a3;font-size:13px}.stm .buy .tsv{position:static;width:44px;height:44px;border-radius:8px;display:grid;place-items:center;background:none;border:0}.stm .buy .tsv svg{width:18px;height:18px;stroke:#8f98a0;fill:none;stroke-width:1.7}.stm .buy .tsv:hover{background:#ffffff14}.stm .buy .tsv.on svg{fill:var(--amber);stroke:var(--amber)}
+.stm .buy a.go{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:3px;background:#66c0f4;color:#0e1a26;font-weight:700;text-decoration:none}.stm .buy a.go:hover{background:#8ed3fb}.stm .buy .r{display:flex;gap:8px;align-items:center}
+.stm .buy .nw{position:static;font-size:14px}.stm .buy .price .old{color:#8a96a3}
+@media(max-width:820px){.stm .cols{grid-template-columns:1fr}.stm{padding:12px}}
 </style>
 </head>
 <body>
@@ -221,13 +262,14 @@ button.sr{width:100%;text-align:left;padding:0}.sr+.sr{margin-top:4px}
 <button class="fresh" id="fresh" data-act="fresh" hidden>Show new stories</button>
 <button class="btt" id="btt" aria-label="Back to top">↑</button>
 <div class="dim" id="dim"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+<div class="dim" id="sd"></div>
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const safe=u=>typeof u==='string'&&u.startsWith('https://')?u:'';
 const store={get(k,d){try{const v=localStorage.getItem('wired.'+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem('wired.'+k,JSON.stringify(v))}catch{}}};
-const VERSION=32; // keep equal to the number in sw.js CACHE
+const VERSION=33; // keep equal to the number in sw.js CACHE
 const TOPICS=[['Politics','Politics and Government','politics'],['Business','Business and Economy','business'],['Tech','Tech and Science','tech'],['Entertainment','Entertainment and Sports','ent']];
 const topicOf=c=>c==='Sports'?'Entertainment':c;
 const tcolor=c=>{const t=TOPICS.find(t=>t[0]===topicOf(c));return `var(--${t?t[2]:'gen'})`};
@@ -237,10 +279,10 @@ const isShort=i=>/youtube\.com\/shorts\//.test(i.link);
 // A story that is itself a YouTube video opens the player; an article with a video keeps its headline link.
 const isVid=i=>YT.test(i.link)&&!!i.yt;
 const ready=l=>{for(const i of l){if(!i.yt)i.yt=(String(i.link).match(YT)||[])[1]||'';if(i.emb===0)i.yt=''}return l};
-const S={tab:'news',trailers:[],auto:store.get('auto',true),region:store.get('region','PH')==='World'?'World':'PH',topic:'All',view:'feed',q:'',news:null,saved:ready(store.get('saved',[])),hide:store.get('hide',[]),err:'',cur:-1};
+const S={tab:'news',trailers:[],auto:store.get('auto',true),region:store.get('region','PH')==='World'?'World':'PH',topic:'All',view:'feed',q:'',news:null,games:null,gerr:'',saved:ready(store.get('saved',[])),hide:store.get('hide',[]),err:'',cur:-1};
 const PH_TZ='Asia/Manila';
 const all=()=>S.news?[...(S.news.regions.PH||[]),...(S.news.regions.World||[])]:[];
-const byId=id=>{if(id.startsWith('yt:')){const t=S.trailers.find(x=>'yt:'+x.yt===id);if(t)return tItem(t)}return all().find(i=>i.id===id)||S.saved.find(i=>i.id===id)};
+const byId=id=>{if(id.startsWith('st:'))return S.saved.find(i=>i.id===id)||gSnap(id.slice(3));if(id.startsWith('yt:')){const t=S.trailers.find(x=>'yt:'+x.yt===id);if(t)return tItem(t)}return all().find(i=>i.id===id)||S.saved.find(i=>i.id===id)};
 const isSaved=id=>S.saved.some(x=>x.id===id);
 const outlets=i=>1+(i.more?.length||0);
 // Stories with a photo or video come first, newest first; text-only ones go last.
@@ -288,7 +330,7 @@ function trending(){
 }
 function renderSide(){
   const n=S.view==='feed',pill=(act,v,label,on,extra='')=>`<button class="pill" data-act="${act}" data-v="${v}" aria-pressed="${on}">${extra}${label}</button>`;
-  $('#side').innerHTML=`<div class="pills">${pill('tab','news','News',n&&S.tab==='news')}${pill('tab','movies','Movies',n&&S.tab==='movies')}${pill('saved','saved','Saved',S.view==='saved',ico.bm)}</div>`;
+  $('#side').innerHTML=`<div class="pills">${pill('tab','news','News',n&&S.tab==='news')}${pill('tab','movies','Movies',n&&S.tab==='movies')}${pill('tab','games','Games',n&&S.tab==='games')}${pill('saved','saved','Saved',S.view==='saved',ico.bm)}</div>`;
 }
 function fuelBox(){
   const f=S.news?.fuel;if(!f)return '';
@@ -306,6 +348,7 @@ function nbaBox(){
   return `<section class="pbox"><h4>NBA</h4>${done.length?`<p class="sub">Latest results</p>${list(done,x=>row(x,'Final<br>'+day(x.time)))}`:''}${next.length?`<p class="sub">Next games, Manila time</p>${list(next,x=>row(x,day(x.time)+'<br>'+hr(x.time)))}`:''}</section>`;
 }
 function renderPanel(){
+  const gm=S.tab==='games'&&S.view==='feed';document.querySelector('.shell')?.classList.toggle('gms',gm);if(gm){$('#panel').innerHTML='';return}
   const mv=S.tab==='movies'&&S.view!=='saved'&&S.view!=='search';document.querySelector('.shell')?.classList.toggle("mvs",mv);
   if(mv){moviePanel();return}
   const tr=trending(),sp=items().filter(i=>i.category==='Sports').slice(0,5);
@@ -319,8 +362,10 @@ function drawFeed(){
   if(S.err&&!S.news){m.innerHTML=`<div class="empty">${esc(S.err)}</div>`;return}
   if(!S.news){m.innerHTML='<div class="empty">Loading Wired…</div>';return}
   if(S.tab==='movies'&&S.view==='feed'){m.innerHTML=movieFeed();requestAnimationFrame(pack);document.fonts?.ready.then(pack);return}
+  if(S.tab==='games'&&S.view==='feed'){m.innerHTML=gamesFeed();if(S.games)requestAnimationFrame(gFill);return}
   if(S.view==='saved'){
-    m.innerHTML=`<div class="pagehead"><h2>Saved</h2><span>Kept in this browser until removed</span></div>${S.saved.length?`${rows(S.saved)}`:'<div class="empty">Tap the bookmark on any story to keep it here.</div>'}`;return}
+    const sg=S.saved.filter(x=>x.game),sr=S.saved.filter(x=>!x.game);
+    m.innerHTML=`<div class="pagehead"><h2>Saved</h2><span>Kept in this browser until removed</span></div>${sg.length?`<div class="gx"><div class="mhead" style="margin-top:6px"><h2>Saved Games</h2><span class="msub">Price drops first</span></div><div class="gg">${savedGames(sg)}</div></div>`:''}${sr.length?`${sg.length?'<div class="mhead"><h2>Saved Stories</h2></div>':''}${rows(sr)}`:''}${S.saved.length?'':'<div class="empty">Tap the bookmark on any story to keep it here.</div>'}`;return}
   if(S.view==='search'){
     const q=S.q.trim().toLowerCase();
     const r=q?all().filter(fresh).filter(i=>(i.title+' '+(i.excerpt||'')+' '+i.source).toLowerCase().includes(q)).sort((a,b)=>Date.parse(b.time)-Date.parse(a.time)):[];
@@ -583,13 +628,161 @@ function moviePanel(){
     box('Coming to cinemas','Next release dates',soon.length?soon.map(g=>{const r=info.get(g),t=g[0];return row(g,{nowhen:false,badge:r.day?`<span class="pdt"><i>${r.day[0]}</i><b>${r.day[1]}</b></span>`:'',meta:esc(t.channel)})}).join(''):'<div class="msub">No release dates yet.</div>')+
     box('Your watchlist','Latest saved',wl.length?wl.map(g=>row(g,{meta:esc(g[0].channel)+' · '+esc(vfmt(gviews(g)))+' views'})).join(''):'<div class="msub">Tap the bookmark on a trailer to keep it here.</div>');
 }
-const go=(patch)=>{Object.assign(S,patch,{cur:-1});render();scrollTo(0,0)};
+// ---- Games tab: Steam prices in pesos, from data/games-steam.json (written by scripts/games.mjs) ----
+const GEN=['Open World','Crime','Action','Story Rich','RPG'];
+const pesos=c=>'₱'+(c/100).toLocaleString('en-US',{minimumFractionDigits:c%100?2:0,maximumFractionDigits:2});
+const gA=id=>S.games?.apps?.[id];
+const onSale=a=>!!a&&a.d>0&&a.p!=null&&(!a.e||a.e*1000>Date.now()); // a sale that has ended is never shown
+const gDate=(ts,tz)=>new Date(ts*1000).toLocaleDateString('en-US',{month:'short',day:'numeric',year:tz==='UTC'?'numeric':undefined,timeZone:tz||PH_TZ});
+const steamUrl=id=>'https://store.steampowered.com/app/'+id+'/';
+function gPrice(a,soon){
+  if(a.f)return '<span class="reg">Free to Play</span>';
+  if(a.p==null)return `<span class="meta">${soon?'See price on Steam':'Price not shown'}</span>`;
+  if(onSale(a))return `<span class="old">${pesos(a.o)}</span><span class="now">${pesos(a.p)}</span>`;
+  return `<span class="reg">${pesos(a.d>0&&a.o?a.o:a.p)}</span>`; // an ended discount: Steam's regular price
+}
+const gRate=a=>{if(!a.r||a.rl)return '';const l=a.r[0],k=/positive/i.test(l)?'pos':/mixed/i.test(l)?'mixd':'neg';return `<div class="rate"><b class="${k}">${esc(l)}</b> (${a.r[1].toLocaleString('en-US')})</div>`};
+const gSave=id=>`<button class="sv tsv ${isSaved('st:'+id)?'on':''}" data-act="save" data-id="st:${id}" aria-label="Save game" title="Save game">${ico.bm}</button>`;
+window.gImg=el=>{if(el.dataset.h&&el.src!==el.dataset.h){el.src=el.dataset.h}else el.style.visibility='hidden'};
+function gCard(id,o={}){
+  const a=o.a||gA(id);if(!a)return '';
+  let g=a.g||[];if(o.first&&g.includes(o.first))g=[o.first,...g.filter(x=>x!==o.first)];
+  const sale=onSale(a);
+  return `<div class="vc gc${o.big?' big':''}" data-act="game" data-id="${id}" role="button" tabindex="0"><div class="thumb">${sale?`<span class="nw">-${a.d}%</span>`:''}<img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" src="${esc(safe(a.c)||safe(a.h))}" data-h="${esc(safe(a.h))}" onerror="gImg(this)"></div><div class="info"><div class="ch">${esc(g.slice(0,2).join(' · '))}</div><div class="ttl">${esc(a.n)}</div>${gRate(a)}${o.when?`<div class="when">${o.when}</div>`:''}<div class="foot"><div class="price">${gPrice(a,o.soon)}</div>${gSave(id)}</div></div></div>`;
+}
+const soonWhen=a=>{const r=a.rl;if(!r)return '';return `<span class="chip ${r.exact?'c':'e'}">${r.exact?'Confirmed':'Estimated'}</span>${r.exact?gDate(r.ts,'UTC'):esc(r.msg||'Coming soon')}`};
+// Every row fills the full width: cards are dealt into rows of equal count, so there are never holes.
+function fillRows(cards,min,w,cls){const n=cards.length;if(!n)return '';const per=Math.max(1,Math.floor((w+16)/(min+16))),rows=Math.ceil(n/per),base=Math.floor(n/rows),extra=n%rows;let out='',k=0;
+  for(let r=0;r<rows;r++){const c=base+(r>=rows-extra?1:0);out+=`<div class="jrow" style="grid-template-columns:repeat(${c},minmax(0,1fr))">${cards.slice(k,k+c).join('')}</div>`;k+=c}return out}
+const GPAGE=12;let gl={},gSaleN=36;
+function gSections(){
+  const G=S.games,A=G.apps,live=l=>(l||[]).filter(id=>A[id]);
+  const sale=live(G.sections.sale).filter(id=>onSale(A[id])).sort((a,b)=>A[b].d-A[a].d);
+  const soon=live(G.sections.soon).filter(id=>A[id].rl);
+  const pop=live(G.sections.popular);
+  const fmt=(id,i)=>gCard(id,{when:`#${i+1} · ${(G.players[id]||0).toLocaleString('en-US')} playing`});
+  const list=[
+    ['soon','Coming Soon','',soon.map(id=>gCard(id,{when:soonWhen(A[id]),soon:1}))],
+    ['pop','Popular Right Now','Most players on Steam at the last update',pop.map((id,i)=>fmt(id,i))],
+    ['u400','Under ₱400','',live(G.sections.u400).map(id=>gCard(id))],
+    ['u800','Under ₱800','₱400 to ₱799',live(G.sections.u800).map(id=>gCard(id))],
+    ['u1000','Under ₱1,000','₱800 to ₱999',live(G.sections.u1000).map(id=>gCard(id))],
+    ...GEN.map(g=>['g-'+g,g,'',live(G.genres[g]).map(id=>gCard(id,{first:g}))])];
+  return {sale,list};
+}
+function gamesFeed(){
+  const G=S.games;
+  if(!G)return `<div class="empty">${esc(S.gerr||'Loading games…')}</div>`;
+  const {sale,list}=gSections();
+  const sl=(G.sales||[]).find(s=>!s.ends||Date.parse(s.ends)>Date.now());
+  const heroIds=(G.hero||[]).filter(id=>onSale(G.apps[id]));
+  const hero=heroIds.length?`<div class="hc" data-n="${heroIds.length}" data-i="0"><div class="hcv"><div class="hct">${heroIds.map(id=>{const a=G.apps[id];return `<div class="hs" data-act="game" data-id="${id}" role="button" tabindex="0"><div class="hi"><img alt="" referrerpolicy="no-referrer" src="${esc(safe(a.hi)||safe(a.c))}" data-h="${esc(safe(a.c)||safe(a.h))}" onerror="gImg(this)"></div><div class="hb"><span class="mtag">TOP SALE · -${a.d}%${a.g?.length?' · '+esc(a.g.slice(0,2).join(' · ').toUpperCase()):''}</span><h3>${esc(a.n)}</h3>${a.ds?`<p>${esc(a.ds)}</p>`:''}<div class="hf"><span class="msub">${a.e?'Ends '+gDate(a.e):''}</span><div class="price">${gPrice(a)}</div></div></div></div>`}).join('')}</div></div>
+   <button class="car prev" data-act="hero" data-v="-1" aria-label="Previous" disabled><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+   <button class="car next" data-act="hero" data-v="1" aria-label="Next"${heroIds.length<2?' disabled':''}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+   <div class="hdots">${heroIds.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div></div>`:'';
+  const old=Date.now()-Date.parse(G.updated)>36*36e5;
+  gl={};gSaleN=36;
+  const sec=([k,t,sub,cards])=>{gl[k]=cards;return `<section><div class="mhead"><h2>${esc(t)}</h2>${sub?`<span class="msub">${esc(sub)}</span>`:''}</div>${cards.length?`<div class="gg" id="gl-${esc(k)}"></div><div class="morew"><button class="more" data-act="gmore" data-v="${esc(k)}">Show More</button></div>`:`<div class="gstate"><h3>No games in this section right now</h3>It fills in at the next update.</div>`}</section>`};
+  const saleBlock=`<section><div class="mhead"><h2>Currently on Sale</h2><span class="msub">Biggest discounts first. End dates in Philippine time</span></div>${sale.length?`<div id="gl-sale"></div><div class="morew" id="gm-sale"><button class="more" data-act="gmore" data-v="sale">Show More</button></div>`:`<div class="gstate"><h3>No sales to show right now</h3>It fills in at the next update.</div>`}</section>`;
+  gl.sale=sale;
+  return `<div class="gx"><div class="pu">Prices updated ${esc(tm(G.updated))}, Philippine time${old?'. These prices may be out of date; the latest ones could not be loaded.':''}</div>
+  ${sl?`<a class="major" href="${esc(safe(sl.url)||'https://store.steampowered.com/')}" target="_blank" rel="noopener"><h2>${esc(sl.name)}</h2></a>${sl.ends?`<div class="saleend">Ends <b>${esc(new Date(sl.ends).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:PH_TZ}))}</b>, Philippine time</div>`:''}`:''}
+  ${hero}${saleBlock}${list.map(sec).join('')}</div>`;
+}
+function laySale(){
+  const el=$('#gl-sale');if(!el||!S.games)return;const w=el.clientWidth;if(!w)return;
+  const part=gl.sale.slice(0,gSaleN),A=S.games.apps;
+  const big=part.filter(id=>A[id].d>=50).map(id=>gCard(id,{big:1,when:A[id].e?'Ends '+gDate(A[id].e):''})),small=part.filter(id=>A[id].d<50).map(id=>gCard(id,{when:A[id].e?'Ends '+gDate(A[id].e):''}));
+  el.innerHTML=fillRows(big,400,w)+fillRows(small,230,w);
+  $('#gm-sale')?.toggleAttribute('hidden',gSaleN>=gl.sale.length);
+}
+function gMore(k){
+  if(k==='sale'){gSaleN+=24;laySale();return}
+  const el=$('#gl-'+k),l=gl[k];if(!el||!l)return;const from=el.children.length;
+  el.insertAdjacentHTML('beforeend',l.slice(from,from+GPAGE).join(''));
+  if(el.children.length>=l.length)el.nextElementSibling?.remove();
+}
+function gFill(){laySale();for(const k in gl)if(k!=='sale'&&!$('#gl-'+k)?.children.length)gMore(k)}
+let gz;addEventListener('resize',()=>{clearTimeout(gz);gz=setTimeout(()=>{if(S.tab==='games'&&S.view==='feed')laySale()},120)});
+async function loadGames(){
+  try{const r=await fetch('data/games-steam.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;S.games=await r.json();S.gerr=''}
+  catch{if(!S.games)S.gerr='Couldn’t load game prices. Check your connection and try again.'}
+  if((S.tab==='games'&&S.view==='feed')||S.view==='saved')renderFeed();
+}
+// Saved games remember the price they had when saved; a lower price now is shown first.
+const gSnap=id=>{const a=gA(id);return a?{id:'st:'+id,game:1,appid:id,title:a.n,link:steamUrl(id),source:'Steam',site:'store.steampowered.com',category:'Entertainment',time:new Date().toISOString(),img:a.c||a.h||'',h:a.h||'',excerpt:'',region:'World',price:a.f?0:a.p??null,at:Date.now(),g:a.g||[]}:null};
+function savedGames(list){
+  const cur=it=>{const a=gA(it.appid);return a&&a.p!=null&&!a.f?(onSale(a)||!a.d?a.p:a.o||a.p):null};
+  const drop=it=>{const c=cur(it);return c!=null&&it.price>0&&c<it.price?it.price-c:0};
+  return [...list].sort((a,b)=>drop(b)-drop(a)).map(it=>{
+    const a=gA(it.appid)||{n:it.title,c:it.img,h:it.h,g:it.g};const dr=drop(it);
+    return gCard(it.appid,{a,when:dr?`<span class="drop">Dropped ${pesos(dr)} since you saved it</span>`:''});
+  }).join('');
+}
+// ---- Steam-style pop-up ----
+let hlsP=null;const loadHls=()=>hlsP||(hlsP=new Promise(res=>{if(window.Hls)return res(window.Hls);const s=document.createElement('script');s.src='vendor/hls.min.js';s.onload=()=>res(window.Hls);s.onerror=()=>{hlsP=null;res(null)};document.head.appendChild(s)}));
+function killGame(){try{S.hls?.destroy()}catch{}S.hls=null;$('#sd video')?.pause()}
+function closeGame(){if(!$('#sd').classList.contains('open'))return;killGame();S.gid=null;$('#sd').classList.remove('open');$('#sd').innerHTML='';document.body.style.overflow='';if(S.gfrom){S.gfrom.focus();S.gfrom=null}}
+const rv=(t,l,n)=>l?`<dt>${t}</dt><dd><span class="${/positive/i.test(l)?'pos':/mixed/i.test(l)?'mixd':'neg'}">${esc(l)}</span> (${(+n).toLocaleString('en-US')})</dd>`:'';
+function gameHTML(id,a,d){
+  const g=(d?.genres?.length?d.genres:a.g)||[];
+  const media=d?[...(d.trailers||[]).map(t=>({v:1,...t})),...(d.shots||[]).map(u=>({u}))]:[];
+  S.gm={id,media,cur:0};
+  const sale=onSale(a),rel=d?(d.relExact?(d.rel?gDate(d.rel,'UTC'):''):d.rel):'';
+  const price=(sale?`<span class="nw">-${a.d}%</span>`:'')+(a.p==null&&!a.f?'<span class="reg" style="color:#c6d4df">Not priced yet</span>':gPrice(a));
+  return `<div class="stm" role="dialog" aria-modal="true" aria-labelledby="sdT"><div class="hd"><div><div class="crumb">All Games${g[0]?' &gt; '+esc(g[0])+' Games':''} &gt; ${esc(a.n)}</div><h3 id="sdT">${esc(a.n)}</h3></div><button class="x" data-g="close" aria-label="Close">×</button></div>
+  <div class="cols"><div><div class="stage" id="gstage"></div><div class="strip" id="gstrip">${media.map((m,i)=>`<button class="${m.v?'tv':''}" data-m="${i}" aria-pressed="${i===0}" aria-label="${m.v?'Trailer':'Photo'} ${i+1}"><img loading="lazy" alt="" src="${esc(safe(m.v?m.thumb||m.poster:m.u.replace(/\.jpg$/,'.600x338.jpg')))}" data-h="${esc(safe(m.v?m.poster:m.u))}" onerror="gImg(this)"></button>`).join('')}</div>
+   ${media.length>1?`<div class="sbar"><button data-st="-1" aria-label="Previous">‹</button><span id="gcount"></span><button data-st="1" aria-label="Next">›</button></div>`:''}</div>
+  <div class="sinfo"><img src="${esc(safe(d?.cover)||safe(a.h)||safe(a.c))}" alt="${esc(a.n)} cover art">${d?.desc?`<p>${esc(d.desc)}</p>`:'<p></p>'}
+   <dl>${d?.recent?rv('Recent Reviews:',d.recent[0],d.recent[1]):''}${d?.all?rv('All Reviews:',d.all[0],d.all[1]):a.r&&!a.rl?rv('All Reviews:',a.r[0],a.r[1]):''}
+   ${rel?`<dt class="gap">Release Date:</dt><dd class="gap">${esc(rel)}</dd>`:''}${d?.dev?.length?`<dt${rel?'':' class="gap"'}>Developer:</dt><dd${rel?'':' class="gap"'}><a href="${steamUrl(id)}" target="_blank" rel="noopener">${esc(d.dev.join(', '))}</a></dd>`:''}${d?.pub?.length?`<dt>Publisher:</dt><dd><a href="${steamUrl(id)}" target="_blank" rel="noopener">${esc(d.pub.join(', '))}</a></dd>`:''}</dl>
+   ${d?.tags?.length?`<div class="tagl">Popular user-defined tags for this product:<div class="tags">${d.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div></div>`:''}</div></div>
+  <div class="buy"><div class="l"><div class="price">${price}</div><small>Steam price in pesos, updated ${esc(tm(S.games?.updated))}</small></div><div class="r">${gSave(id)}<a class="go" href="${steamUrl(id)}" target="_blank" rel="noopener">Open in Steam</a></div></div></div>`;
+}
+function gMedia(i){
+  const M=S.gm;if(!M)return;const n=M.media.length;const stage=$('#gstage');if(!stage)return;killGame();
+  if(!n){stage.innerHTML=`<img alt="" src="${esc(safe(gA(M.id)?.h))}">`;return}
+  M.cur=(i+n)%n;const m=M.media[M.cur],k=M.media.filter(x=>x.v).length;
+  if(m.v)stage.innerHTML=`<img alt="" src="${esc(safe(m.poster))}"><button class="pl" data-g="play" aria-label="Play trailer"><svg viewBox="0 0 24 24"><path d="M5 3l16 9-16 9z"/></svg></button>`;
+  else stage.innerHTML=`<img alt="" src="${esc(safe(m.u))}" data-h="${esc(safe(m.u.replace(/\.jpg$/,'.600x338.jpg')))}" onerror="gImg(this)">`;
+  const c=$('#gcount');if(c)c.textContent=m.v?`Trailer ${M.cur+1} of ${k}`:`Photo ${M.cur-k+1} of ${n-k}`;
+  const st=$('#gstrip');[...st.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===M.cur));const b=st.children[M.cur];if(b)st.scrollTo({left:b.offsetLeft-st.offsetLeft-st.clientWidth/2+b.offsetWidth/2,behavior:'smooth'});
+}
+function gPlay(){
+  const M=S.gm,t=M?.media[M.cur];if(!t?.v)return;const stage=$('#gstage');
+  const fail=()=>{killGame();stage.innerHTML=`<img alt="" src="${esc(safe(t.poster))}"><span class="msg">This trailer can’t play here. <a href="${steamUrl(M.id)}" target="_blank" rel="noopener">Watch it on Steam</a></span>`};
+  stage.innerHTML=`<video controls autoplay playsinline poster="${esc(safe(t.poster))}"></video>`;const v=stage.querySelector('video');v.onerror=fail;
+  if(t.hls&&v.canPlayType('application/vnd.apple.mpegurl')){v.src=t.hls;return}
+  loadHls().then(H=>{
+    if(S.gm!==M||M.media[M.cur]!==t)return;
+    if(H&&H.isSupported()&&t.hls){const h=new H({maxBufferLength:20});S.hls=h;h.on(H.Events.ERROR,(e,x)=>{if(x.fatal)fail()});h.loadSource(t.hls);h.attachMedia(v)}
+    else if(t.mp4)v.src=t.mp4;else fail();
+  });
+}
+async function openGame(id,from){
+  const a=gA(id)||S.saved.find(x=>x.id==='st:'+id)&&{n:S.saved.find(x=>x.id==='st:'+id).title,c:S.saved.find(x=>x.id==='st:'+id).img,h:S.saved.find(x=>x.id==='st:'+id).h,g:S.saved.find(x=>x.id==='st:'+id).g};
+  if(!a)return;S.gid=id;S.gfrom=from||null;
+  $('#sd').innerHTML=gameHTML(id,a,null);$('#sd').classList.add('open');document.body.style.overflow='hidden';gMedia(0);$('#sd .x').focus();
+  let d=null;try{const r=await fetch(`data/games/${id}.json`);if(r.ok)d=await r.json()}catch{}
+  if(S.gid!==id||!d)return;
+  const sc=$('#sd').scrollTop;$('#sd').innerHTML=gameHTML(id,a,d);gMedia(0);$('#sd').scrollTop=sc;
+}
+$('#sd').addEventListener('click',e=>{
+  if(e.target.id==='sd')return closeGame();
+  const m=e.target.closest('[data-m]'),t=e.target.closest('[data-st]'),x=e.target.closest('[data-g]');
+  if(m)gMedia(+m.dataset.m);else if(t)gMedia((S.gm?.cur||0)+ +t.dataset.st);
+  else if(x?.dataset.g==='close')closeGame();else if(x?.dataset.g==='play')gPlay();
+});
+document.addEventListener('keydown',e=>{if(!$('#sd').classList.contains('open'))return;if(e.key==='Escape')closeGame();else if(e.key==='ArrowRight')gMedia((S.gm?.cur||0)+1);else if(e.key==='ArrowLeft')gMedia((S.gm?.cur||0)-1)});
+const go=(patch)=>{Object.assign(S,patch,{cur:-1});render();scrollTo(0,0);if(S.tab==='games'||S.view==='saved')loadGames()};
 document.addEventListener('click',e=>{
   if(e.target===$('#dim')){closeModal();return}
   const b=e.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,v=b.dataset.v;
   if(a==='tab'){q.value='';S.q='';go({tab:v,view:'feed'})}
   else if(a==='trail'){S.from=S.from||b;trailerModal(b.dataset.id)}
+  else if(a==='game'){openGame(b.dataset.id,b)}
+  else if(a==='gmore')gMore(v)
   else if(a==='car'){const r=b.closest('.carw').querySelector('.nfr');r.scrollBy({left:+v*r.clientWidth*.85,behavior:'smooth'})}
   else if(a==='hero'){const c=b.closest('.hc'),n=+c.dataset.n,i=Math.max(0,Math.min(n-1,+c.dataset.i+ +v));c.dataset.i=i;c.querySelector('.hct').style.transform=`translateX(-${i*100}%)`;c.querySelector('.prev').disabled=i===0;c.querySelector('.next').disabled=i===n-1;c.querySelectorAll('.hdots i').forEach((d,k)=>d.classList.toggle('on',k===i))}
   else if(a==='nflx'){S.from=b;if(b.dataset.id)trailerModal(b.dataset.id);else{const t=S.trailers.find(x=>gkey(x)===gkey({title:b.dataset.title}));if(t)trailerModal(t.yt);else window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(b.dataset.title+' Netflix trailer'),'_blank','noopener')}}
@@ -628,7 +821,7 @@ async function load(){
   try{const r=await fetch('data/news.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;S.news=await r.json();Object.values(S.news.regions).forEach(ready);S.err=''}
   catch{ok=false;S.err=S.news?'':'Couldn’t load stories. Check your connection and reload.'}
   try{const r=await fetch('data/trailers.json?t='+Date.now(),{cache:'no-store'});if(r.ok)S.trailers=(await r.json()).trailers||[]}catch{}
-  $('#fresh').hidden=true;render();return ok;
+  $('#fresh').hidden=true;render();if(S.tab==='games'||S.games)loadGames();return ok;
 }
 // Every 3 minutes, ask for the tiny status file. New stories load by themselves at the top of the
 // feed; further down, a button offers them so the page does not jump while reading.

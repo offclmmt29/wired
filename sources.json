@@ -689,5 +689,12 @@
       "name": "Legendary Entertainment",
       "handle": "LegendaryEntertainment"
     }
+  ],
+  "steamSales": [
+    {
+      "name": "Steam Winter Sale",
+      "ends": "2027-01-04T18:00:00Z",
+      "url": "https://store.steampowered.com/"
+    }
   ]
 }
