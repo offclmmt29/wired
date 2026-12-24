@@ -348,6 +348,89 @@
     {
       "name": "Netflix",
       "handle": "NetflixFilm"
+    },
+    {
+      "name": "Lionsgate Movies",
+      "handle": "LionsgateMovies"
+    },
+    {
+      "name": "Focus Features",
+      "handle": "FocusFeatures"
+    },
+    {
+      "name": "Prime Video",
+      "handle": "primevideo"
+    },
+    {
+      "name": "Apple TV",
+      "handle": "AppleTV"
+    },
+    {
+      "name": "Pixar",
+      "handle": "pixar"
+    },
+    {
+      "name": "Lucasfilm",
+      "handle": "Lucasfilm"
+    },
+    {
+      "name": "DC",
+      "handle": "DC"
+    },
+    {
+      "name": "Searchlight Pictures",
+      "handle": "SearchlightPictures"
+    },
+    {
+      "name": "NEON",
+      "handle": "NEONrated"
+    },
+    {
+      "name": "MGM Studios",
+      "handle": "MGMStudios"
+    },
+    {
+      "name": "Legendary",
+      "handle": "Legendary"
+    },
+    {
+      "name": "Netflix",
+      "handle": "Netflix"
+    },
+    {
+      "name": "Star Cinema",
+      "handle": "StarCinema"
+    },
+    {
+      "name": "Viva Films",
+      "handle": "VivaFilms"
+    },
+    {
+      "name": "Sony Pictures Philippines",
+      "handle": "SonyPicturesPH"
+    },
+    {
+      "name": "Rotten Tomatoes Trailers",
+      "handle": "RottenTomatoesTRAILERS"
+    },
+    {
+      "name": "Movieclips Trailers",
+      "handle": "MovieclipsTRAILERS"
+    },
+    {
+      "name": "JoBlo Movie Trailers",
+      "handle": "JoBloMovieTrailers"
+    },
+    {
+      "name": "Paramount Pictures",
+      "handle": "ParamountPicturesIndonesia"
     }
-  ]
+  ],
+  "netflix": {
+    "name": "What's on Netflix",
+    "site": "whats-on-netflix.com",
+    "feed": "https://www.whats-on-netflix.com/feed/",
+    "order": 50,
+    "maxAgeH": 504
+  }
 }
