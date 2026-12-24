@@ -405,6 +405,8 @@ function trailerOk(t) {
   if (/pixar|marvel|lucasfilm|star wars|dc\b|disney|20th century|walt disney/i.test(t.channel) && /\bclip\b/i.test(t.title)) return false;
   return true;
 }
+// First readable paragraph of a YouTube description: no links, hashtags or credits lines, at most 260 characters.
+const blurb = d => { const p = d.split(/\n+/).map(x => x.replace(/https?:\S+|#\S+/g, '').replace(/\s+/g, ' ').trim()).find(x => x.length > 50 && !/^(subscribe|follow|watch|sign up|available|rated|directed|starring|cast|stream|only in|in theaters|get tickets|tickets|buy|pre-?order)\b/i.test(x)) || ''; return p.length > 260 ? p.slice(0, 257).replace(/\s+\S*$/, '') + '…' : p; };
 async function updateTrailers() {
   const list = src.trailers || []; if (!list.length) return;
   const file = ROOT + 'data/trailers.json'; let old = {}; try { old = JSON.parse(await fs.readFile(file, 'utf8')); } catch {}
@@ -420,7 +422,7 @@ async function updateTrailers() {
       for (const b of xml.match(/<entry\b[\s\S]*?<\/entry>/gi) || []) {
         const title = strip(tag(b, 'title')), yt = tag(b, 'yt:videoId'), time = Date.parse(tag(b, 'published'));
         if (yt && trailerOk({ title, channel: c.name }) && /trailer|teaser|official clip/i.test(title) && !/reaction|breakdown|review/i.test(title) && Date.now() - time < 120 * 864e5)
-          out.push({ yt, title, channel: c.name, time: new Date(time).toISOString(), views: +attr(b, 'media:statistics', 'views') || 0 });
+          out.push({ yt, title, channel: c.name, time: new Date(time).toISOString(), views: +attr(b, 'media:statistics', 'views') || 0, desc: blurb(tag(b, 'media:description')) });
       }
       log.push('ok ' + c.name);
     } catch (e) { log.push(`FAIL ${c.name}: ${e.message}`); }
