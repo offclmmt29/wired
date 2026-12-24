@@ -295,5 +295,47 @@
     "country": "ph",
     "steamId": ""
   },
-  "_help": "Edit this list to change sources. order = which source wins when the same story is merged (lower first). category is optional; leave it out and Wired guesses from the headline."
+  "_help": "Edit this list to change sources. order = which source wins when the same story is merged (lower first). category is optional; leave it out and Wired guesses from the headline.",
+  "trailers": [
+    {
+      "name": "Warner Bros. Pictures",
+      "handle": "WarnerBrosPictures"
+    },
+    {
+      "name": "Paramount Pictures",
+      "handle": "paramountpictures"
+    },
+    {
+      "name": "IGN Movie Trailers",
+      "handle": "IGNMovieTrailers"
+    },
+    {
+      "name": "Walt Disney Studios",
+      "handle": "disneystudios"
+    },
+    {
+      "name": "Sony Pictures Entertainment",
+      "handle": "SonyPictures"
+    },
+    {
+      "name": "Universal Pictures",
+      "handle": "UniversalPictures"
+    },
+    {
+      "name": "20th Century Studios",
+      "handle": "20thCenturyStudios"
+    },
+    {
+      "name": "Marvel Entertainment",
+      "handle": "marvel"
+    },
+    {
+      "name": "Netflix Film Club",
+      "handle": "NetflixFilmClub"
+    },
+    {
+      "name": "A24",
+      "handle": "A24"
+    }
+  ]
 }
