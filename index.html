@@ -96,7 +96,7 @@ h3 a{text-decoration:none}h3 a:hover{text-decoration:underline;text-underline-of
 .empty{padding:40px 12px;text-align:center;color:var(--muted)}
 footer{margin-top:40px;padding:20px 24px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between}
 .btt{position:fixed;right:24px;bottom:24px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:18px;display:none}.btt.show{display:block}
-.dim{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:20;display:none;place-items:center;padding:20px}.dim.open{display:grid}
+.dim{overflow-y:auto;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:20;display:none;place-items:center;padding:20px}.dim.open{display:grid}
 .modal{background:var(--card);border:1px solid var(--line);border-radius:12px;width:min(860px,100%);overflow:hidden}
 .gear{flex:none;width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--muted)}
 .gear:hover{color:var(--text)}.gear svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -111,8 +111,15 @@ footer{margin-top:40px;padding:20px 24px;border-top:1px solid var(--line);color:
 .sw{flex:none;width:44px;height:26px;border-radius:13px;background:#2B3140;position:relative}.sw:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#C3C8D0;transition:left .15s}
 .sr[aria-checked=true] .sw{background:var(--amber)}.sr[aria-checked=true] .sw:after{left:21px;background:#1A1306}
 button.sr{width:100%;text-align:left;padding:0}.sr+.sr{margin-top:4px}
-.modal .vid{aspect-ratio:16/9;background:#000}.modal iframe,.modal video{width:100%;height:100%;border:0}
-.modal .mb{padding:16px 18px}.modal .mb a.btn{display:inline-block;margin-top:12px;background:var(--amber);color:#1A1306;font-weight:600;padding:9px 16px;border-radius:8px;text-decoration:none}
+.modal.vm{width:min(1120px,100%,calc((100vh - 200px)*16/9));min-width:min(100%,360px)}
+.modal.vm.tall{width:min(100%,460px,calc((100vh - 200px)*9/16));min-width:min(100%,250px)}
+.modal .vid{aspect-ratio:16/9;background:#000}.modal.tall .vid{aspect-ratio:9/16}
+.vb{padding:12px 14px 14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:start}.vb h3{font-size:18px;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.modal iframe,.modal video{display:block}.vb p{font-size:13px;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vb .x{width:40px;height:40px;margin:-6px -6px 0 0;border-radius:8px;font-size:24px;line-height:1;color:var(--muted)}.vb .x:hover{background:#222630;color:var(--text)}
+.vb a{display:inline-flex;align-items:center;height:36px;padding:0 12px;border:1px solid var(--line);border-radius:8px;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap}.vb a:hover{background:#222630}
+.vb .acts{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.tr .pv:after{content:"";position:absolute;inset:0;margin:auto;width:22px;height:22px;border-radius:50%;background:var(--amber)}
+.tr .pv:before{content:"";position:absolute;z-index:1;left:50%;top:50%;margin:-5px 0 0 -3px;border-left:8px solid #1A1306;border-top:5px solid transparent;border-bottom:5px solid transparent}.modal iframe,.modal video{width:100%;height:100%;border:0}
 .cur{outline:2px solid var(--amber);outline-offset:2px}
 @media (max-width:1100px){
  .topr{order:3}
@@ -150,12 +157,17 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const safe=u=>typeof u==='string'&&u.startsWith('https://')?u:'';
 const store={get(k,d){try{const v=localStorage.getItem('wired.'+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem('wired.'+k,JSON.stringify(v))}catch{}}};
-const VERSION=7; // keep equal to the number in sw.js CACHE
+const VERSION=8; // keep equal to the number in sw.js CACHE
 const TOPICS=[['Politics','Politics and Government','politics'],['Business','Business and Economy','business'],['Tech','Tech and Science','tech'],['Entertainment','Entertainment and Sports','ent']];
 const topicOf=c=>c==='Sports'?'Entertainment':c;
 const tcolor=c=>{const t=TOPICS.find(t=>t[0]===topicOf(c));return `var(--${t?t[2]:'gen'})`};
 const ico={bm:'<svg viewBox="0 0 24 24"><path d="M6.5 4h11v16l-5.5-4-5.5 4z"/></svg>'};
-const S={region:store.get('region','PH')==='World'?'World':'PH',topic:'All',view:'feed',q:'',news:null,saved:store.get('saved',[]),hide:store.get('hide',[]),err:'',cur:-1};
+const YT=/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|live\/|embed\/)|youtu\.be\/)([\w-]{11})/;
+const isShort=i=>/youtube\.com\/shorts\//.test(i.link);
+// A story that is itself a YouTube video opens the player; an article with a video keeps its headline link.
+const isVid=i=>YT.test(i.link)&&!!i.yt;
+const ready=l=>{for(const i of l){if(!i.yt)i.yt=(String(i.link).match(YT)||[])[1]||'';if(i.emb===0)i.yt=''}return l};
+const S={region:store.get('region','PH')==='World'?'World':'PH',topic:'All',view:'feed',q:'',news:null,saved:ready(store.get('saved',[])),hide:store.get('hide',[]),err:'',cur:-1};
 const PH_TZ='Asia/Manila';
 const all=()=>S.news?[...(S.news.regions.PH||[]),...(S.news.regions.World||[])]:[];
 const byId=id=>all().find(i=>i.id===id)||S.saved.find(i=>i.id===id);
@@ -184,13 +196,14 @@ const icon=i=>`<span class="oi">${i.site?`<img alt="" loading="lazy" referrerpol
 const img=(i,cls='')=>`<img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" src="${esc(i.img)}" data-o="${esc(i.img)}" onerror="imgFail(this)">`;
 window.imgFail=el=>{if(!el.dataset.p){el.dataset.p='1';el.src='https://wsrv.nl/?url='+encodeURIComponent(el.dataset.o)+'&w=1200&we&output=jpg';return}const c=el.closest('.card'),l=el.closest('.lead');if(S.view==='feed'&&(c||l)&&!el.closest('.playb')){sink(c||l);return}if((c||l)&&!el.closest('.playb')){el.closest('.ph').remove();(c||l).classList.add('slim')}else if(el.closest('.tr')){el.closest('.tr').classList.add('nopic');el.closest('.ph').remove()}else el.style.visibility='hidden'};
 
+const pl=i=>isVid(i)?`data-act="play" data-id="${esc(i.id)}" `:'';
 function meta(i){
   const n=outlets(i);
   return `${n>1?`<div class="rep">Reported by ${n} outlets</div>`:''}<div class="meta">${icon(i)}<a href="${esc(safe(i.link))}" target="_blank" rel="noopener">${esc(i.source)}</a><span title="${esc(rel(i.time))}">${esc(relShort(i.time))}</span>${i.isNew?'<span class="new">NEW</span>':''}<button class="sv ${isSaved(i.id)?'on':''}" data-act="save" data-id="${esc(i.id)}" aria-label="${isSaved(i.id)?'Remove from saved':'Save'}">${ico.bm}</button></div>`;
 }
 function card(i,lead){
   const vid=i.yt||safe(i.video),im=bad.has(i.id)?'':safe(i.img);
-  const title=`<h3><a href="${esc(safe(i.link))}" target="_blank" rel="noopener">${esc(i.title)}</a></h3>`;
+  const title=`<h3><a ${pl(i)}href="${esc(safe(i.link))}" target="_blank" rel="noopener">${esc(i.title)}</a></h3>`;
   const cap=caption(i.excerpt);
   let media='';
   if(vid)media=`<button class="ph playb" data-act="play" data-id="${esc(i.id)}" aria-label="Play video" >${im?img(i):''}</button>`;
@@ -211,8 +224,8 @@ function renderSide(){
 }
 function renderPanel(){
   const tr=trending(),sp=items().filter(i=>i.category==='Sports').slice(0,5);
-  $('#panel').innerHTML=`<section class="pbox"><h4>Trending news</h4>${tr.length?tr.map((i,n)=>`<a class="tr${safe(i.img)?'':' nopic'}" href="${esc(safe(i.link))}" target="_blank" rel="noopener"><b>${n+1}</b><span>${esc(i.title)}</span>${safe(i.img)?`<div class="ph">${img(i)}</div>`:''}</a>`).join(''):'<div class="small" style="color:var(--muted);font-size:13px">Nothing yet.</div>'}</section>
-  <section class="pbox"><h4>Sports headlines</h4>${sp.length?sp.map(i=>`<a class="sp" href="${esc(safe(i.link))}" target="_blank" rel="noopener">${esc(i.title)}<small>${esc(i.source)} · ${esc(rel(i.time))}</small></a>`).join(''):'<div style="color:var(--muted);font-size:13px">No sports stories yet.</div>'}</section>`;
+  $('#panel').innerHTML=`<section class="pbox"><h4>Trending news</h4>${tr.length?tr.map((i,n)=>`<a class="tr${safe(i.img)?'':' nopic'}" ${pl(i)}href="${esc(safe(i.link))}" target="_blank" rel="noopener"><b>${n+1}</b><span>${esc(i.title)}</span>${safe(i.img)?`<div class="ph${isVid(i)?' pv':''}">${img(i)}</div>`:''}</a>`).join(''):'<div class="small" style="color:var(--muted);font-size:13px">Nothing yet.</div>'}</section>
+  <section class="pbox"><h4>Sports headlines</h4>${sp.length?sp.map(i=>`<a class="sp" ${pl(i)}href="${esc(safe(i.link))}" target="_blank" rel="noopener">${esc(i.title)}<small>${esc(i.source)} · ${esc(rel(i.time))}</small></a>`).join(''):'<div style="color:var(--muted);font-size:13px">No sports stories yet.</div>'}</section>`;
 }
 function renderFeed(){drawFeed();fill()}
 function drawFeed(){
@@ -268,7 +281,7 @@ function sink(el){
 }
 function renderTicker(){
   const l=items('PH').slice(0,6).concat(items('World').slice(0,6)).sort((a,b)=>Date.parse(b.time)-Date.parse(a.time)).slice(0,10);
-  const h=l.map(i=>`<a href="${esc(safe(i.link))}" target="_blank" rel="noopener">${esc(i.title)}</a><i>|</i>`).join('');
+  const h=l.map(i=>`<a ${pl(i)}href="${esc(safe(i.link))}" target="_blank" rel="noopener">${esc(i.title)}</a><i>|</i>`).join('');
   $('#tk').innerHTML=h+h;$('#tk').parentNode.parentNode.style.display=l.length?'':'none';
 }
 function renderHead(){
@@ -319,8 +332,10 @@ async function checkNews(){
   if($('#unews')){$('#unews').textContent=!ok?'Could not check. Make sure you are online, then try again.':S.news.updated!==was?'New stories loaded. '+newsLine():'You have the latest news. '+newsLine();$('#bnews').disabled=false}
 }
 function play(i){
-  const v=i.yt?`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(i.yt)}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="Video"></iframe>`:`<video src="${esc(safe(i.video))}" controls autoplay playsinline></video>`;
-  modal(`<div class="vid">${v}</div><div class="mb"><div class="topic" style="color:${tcolor(i.category)}">${esc(i.source)} · ${esc(rel(i.time))}</div><h3>${esc(i.title)}</h3><a class="btn" href="${esc(safe(i.link))}" target="_blank" rel="noopener">Open on ${esc(i.source)}</a></div>`);
+  const v=i.yt?`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(i.yt)}?autoplay=1&playsinline=1&rel=0" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(i.title)}"></iframe>`:`<video src="${esc(safe(i.video))}" controls autoplay playsinline></video>`;
+  const watch=i.yt?`https://www.youtube.com/watch?v=${encodeURIComponent(i.yt)}`:safe(i.link);
+  modal(`<div class="vid">${v}</div><div class="vb"><h3>${esc(i.title)}</h3><button class="x" data-act="close" aria-label="Close video">×</button><div class="acts"><p>${esc(i.source)} · ${esc(rel(i.time))}</p><a href="${esc(watch)}" target="_blank" rel="noopener">${i.yt?'Open on YouTube':'Open on '+esc(i.source)}</a></div></div>`);
+  $('#modal').classList.add('vm');if(isShort(i))$('#modal').classList.add('tall');$('#modal .x').focus();
 }
 const go=(patch)=>{Object.assign(S,patch,{cur:-1});render();scrollTo(0,0)};
 document.addEventListener('click',e=>{
@@ -336,7 +351,7 @@ document.addEventListener('click',e=>{
   else if(a==='outlet'){S.hide=S.hide.includes(v)?S.hide.filter(x=>x!==v):[...S.hide,v];store.set('hide',S.hide);b.setAttribute('aria-checked',!S.hide.includes(v));render()}
   else if(a==='saved')go({view:'saved'});
   else if(a==='save'){const id=b.dataset.id;if(isSaved(id))S.saved=S.saved.filter(x=>x.id!==id);else{const it=byId(id);if(it)S.saved.unshift(it)}store.set('saved',S.saved);if(S.view==='saved')renderFeed();else{b.classList.toggle('on',isSaved(id))}}
-  else if(a==='play'){const it=byId(b.dataset.id);if(it&&(it.yt||safe(it.video)))play(it)}
+  else if(a==='play'){if(b.href){if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault()}S.from=b;const it=byId(b.dataset.id);if(it&&(it.yt||safe(it.video)))play(it)}
 });
 const q=$('#q');
 q.addEventListener('input',()=>{S.q=q.value;if(q.value.trim()){if(S.view!=='search'){S.view='search';renderSide()}}else if(S.view==='search'){S.view='feed';renderSide()}renderFeed()});
@@ -355,7 +370,7 @@ document.addEventListener('keydown',e=>{
 });
 async function load(){
   let ok=true;
-  try{const r=await fetch('data/news.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;S.news=await r.json();S.err=''}
+  try{const r=await fetch('data/news.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;S.news=await r.json();Object.values(S.news.regions).forEach(ready);S.err=''}
   catch{ok=false;S.err=S.news?'':'Couldn’t load stories. Check your connection and reload.'}
   render();return ok;
 }

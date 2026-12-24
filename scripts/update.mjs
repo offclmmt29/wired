@@ -52,7 +52,7 @@ function media(x) {
   if (!img) { const m = x.match(/<enclosure\b[^>]*type=["']image[^"']*["'][^>]*>/i) || x.match(/<enclosure\b[^>]*url=["'][^"']+\.(?:jpe?g|png|webp)[^"']*["'][^>]*>/i); if (m) img = attr(m[0], 'enclosure', 'url'); }
   if (!img) { const m = ent(x).match(/<img[^>]+src=["'](https:[^"']+)["']/i); if (m) img = m[1]; }
   let video = '', yt = '';
-  const y = ent(x).match(/youtube(?:-nocookie)?\.com\/(?:embed\/|watch\?v=)([\w-]{11})|youtu\.be\/([\w-]{11})/);
+  const y = ent(x).match(/youtube(?:-nocookie)?\.com\/(?:embed\/|shorts\/|live\/|watch\?v=)([\w-]{11})|youtu\.be\/([\w-]{11})/);
   if (y) yt = y[1] || y[2];
   if (yt && (!img || /youtube\.com|ytimg\.com/.test(img))) img = `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`;
   const v = x.match(/<(?:media:content|enclosure)\b[^>]*(?:type=["']video\/mp4["']|medium=["']video["'])[^>]*>/i);
@@ -157,6 +157,25 @@ async function addPhotos(items, old, report) {
   for (const k in stat) report.push(`photos ${k}: ${stat[k].ok}/${stat[k].all} found${stat[k].err ? ' (' + stat[k].err + ')' : ''}`);
 }
 
+// Some channels only allow playing on youtube.com: YouTube's oEmbed answers 401 or 403 for those.
+// emb: 1 plays inside Wired, 0 does not, missing means not known yet.
+async function checkVideos(items, old, report) {
+  const known = new Map(old.filter(i => i.yt && i.emb !== undefined).map(i => [i.yt, i.emb]));
+  for (const i of items) if (!i.yt) i.yt = (i.link.match(/youtube\.com\/shorts\/([\w-]{11})/) || [])[1] || '';
+  const vids = items.filter(i => i.yt); for (const i of vids) if (known.has(i.yt)) i.emb = known.get(i.yt);
+  const queue = vids.filter(i => i.emb === undefined); let odd = 0;
+  await Promise.all(Array.from({ length: 8 }, async () => {
+    for (let i; odd < 10 && (i = queue.shift());) {
+      try {
+        const r = await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent('https://www.youtube.com/watch?v=' + i.yt)}`, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(10000) });
+        if (r.ok) i.emb = 1; else if (r.status === 401 || r.status === 403) i.emb = 0; else odd++;
+      } catch { odd++; }
+    }
+  }));
+  const off = vids.filter(i => i.emb === 0), by = {}; for (const i of off) by[i.source] = (by[i.source] || 0) + 1;
+  report.push(`videos: ${vids.length}, play inside ${vids.filter(i => i.emb === 1).length}, blocked ${off.length} ${JSON.stringify(by)}, unknown ${vids.filter(i => i.emb === undefined).length}`);
+}
+
 // Manila schedule: 0, 6, 12, 18 h (UTC+8)
 function nextRun(d = new Date()) {
   const m = new Date(d.getTime() + 8 * 3600e3); const h = m.getUTCHours();
@@ -182,6 +201,7 @@ for (const region of ['PH', 'World', 'Gaming']) {
 for (const r in regions) if (!regions[r].length && prev.regions?.[r]) regions[r] = prev.regions[r].map(i => ({ ...i, isNew: false }));
 for (const r of ['PH', 'World']) regions[r] = carry(regions[r], prev.regions?.[r] || []);
 for (const r of ['PH', 'World']) {
+  await checkVideos(regions[r], prev.regions?.[r] || [], report);
   await addPhotos(regions[r], prev.regions?.[r] || [], report);
   report.push(`${r}: ${regions[r].filter(i => i.img || i.yt).length} of ${regions[r].length} stories have a picture`);
 }
