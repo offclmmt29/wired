@@ -212,7 +212,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const safe=u=>typeof u==='string'&&u.startsWith('https://')?u:'';
 const store={get(k,d){try{const v=localStorage.getItem('wired.'+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem('wired.'+k,JSON.stringify(v))}catch{}}};
-const VERSION=20; // keep equal to the number in sw.js CACHE
+const VERSION=21; // keep equal to the number in sw.js CACHE
 const TOPICS=[['Politics','Politics and Government','politics'],['Business','Business and Economy','business'],['Tech','Tech and Science','tech'],['Entertainment','Entertainment and Sports','ent']];
 const topicOf=c=>c==='Sports'?'Entertainment':c;
 const tcolor=c=>{const t=TOPICS.find(t=>t[0]===topicOf(c));return `var(--${t?t[2]:'gen'})`};
@@ -440,9 +440,14 @@ const gviews=g=>Math.max(0,...g.map(t=>t.views||0));
 const vfmt=n=>n>=1e6?(n/1e6).toFixed(n>=1e7?0:1).replace('.0','')+'M':n>=1e3?Math.round(n/1e3)+'K':String(n);
 // Popular and trending trailers (views per day, from YouTube) get bigger tiles: top 10% large, next 25% wide.
 function collage(gs){
+  // Newest first. In every group of 8, the most popular (views per day) is large, the next two are wide.
   const sc=g=>{const t=g[0],d=Math.max(1,(Date.now()-Date.parse(t.time))/864e5);return gviews(g)/Math.pow(d,.6)};
-  const has=gs.some(g=>gviews(g)>0),l=gs.map((g,i)=>({g,s:has?sc(g):-i})).sort((a,b)=>b.s-a.s),n=l.length;
-  return l.map((x,i)=>({g:x.g,size:i<Math.ceil(n*.1)?'xl':i<Math.ceil(n*.35)?'md':'sm'}));
+  const out=gs.map(g=>({g,size:'sm'}));
+  for(let i=0;i<out.length;i+=8){
+    const r=out.slice(i,i+8).sort((a,b)=>sc(b.g)-sc(a.g));
+    if(r.length>=4){r[0].size='xl';r[1].size='md';r[2].size='md'}else if(r.length)r[0].size='md';
+  }
+  return out;
 }
 const ccard=({g,size})=>{const t=g[0],v=gviews(g);return `<div class="cc ${size}" data-act="trail" data-id="${esc(t.yt)}" role="button" tabindex="0"><img src="${tthumb(t,size==='xl'?'maxresdefault':'hqdefault')}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${tthumb(t,'hqdefault')}'"><span class="kd">${kind(t.title)}${g.length>1?' · '+g.length+' versions':''}</span>${fresh2(t)?'<span class="nw">NEW</span>':''}${tsave(t)}<div class="cv"><b>${esc(clean(t.title))}</b><small>${esc(t.channel)} · ${esc(relShort(t.time))}${v?' · '+vfmt(v)+' views':''}</small></div></div>`};
 function movieFeed(){
@@ -452,7 +457,7 @@ function movieFeed(){
   return `<div class="hero" data-act="trail" data-id="${esc(hero.yt)}" role="button" tabindex="0"><img src="${tthumb(hero,'maxresdefault')}" alt="" onerror="this.onerror=null;this.src='${tthumb(hero,'hqdefault')}'"><div class="hv"><span class="mtag">JUST DROPPED · ${esc(kind(hero.title)).toUpperCase()}</span><h3>${esc(clean(hero.title))}</h3><span class="msub">${esc(hero.channel)} · ${esc(relShort(hero.time))}</span></div></div>
   <div class="mgrid t2">${pair.map(tcard).join('')}</div>
   ${nflxRow()}
-  ${sec('More trailers',gs.length+' movies and shows. Bigger tiles are more popular on YouTube',`<div class="collage">${rest.map(ccard).join('')}</div>`)}`;
+  ${sec('More trailers',gs.length+' movies and shows. Newest first, bigger tiles are more popular on YouTube',`<div class="collage">${rest.map(ccard).join('')}</div>`)}`;
 }
 // Trailer pop-up: plays in the YouTube player and starts the next trailer when one ends.
 let ytReady=null;
