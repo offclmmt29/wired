@@ -98,10 +98,24 @@ footer{margin-top:40px;padding:20px 24px;border-top:1px solid var(--line);color:
 .btt{position:fixed;right:24px;bottom:24px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:18px;display:none}.btt.show{display:block}
 .dim{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:20;display:none;place-items:center;padding:20px}.dim.open{display:grid}
 .modal{background:var(--card);border:1px solid var(--line);border-radius:12px;width:min(860px,100%);overflow:hidden}
+.gear{flex:none;width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--muted)}
+.gear:hover{color:var(--text)}.gear svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.modal.set{width:min(560px,100%);max-height:86vh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#2B3140 transparent}
+.sh{position:sticky;top:0;z-index:1;background:var(--card);display:flex;justify-content:space-between;align-items:center;padding:14px 14px 12px 20px;border-bottom:1px solid var(--line)}
+.sh h2{font:700 22px var(--serif)}.sh button{width:40px;height:40px;border-radius:8px;font-size:24px;line-height:1;color:var(--muted)}.sh button:hover{background:#222630;color:var(--text)}
+.sg{padding:16px 20px;border-bottom:1px solid var(--line)}.sg:last-child{border:0}.sg h4{font:600 15px var(--sans);margin:0 0 4px}
+.sr{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px}
+.sr small{display:block;font-size:13px;color:var(--muted)}
+.sbtn{flex:none;height:40px;padding:0 16px;border-radius:8px;border:1px solid var(--line);font-weight:600;font-size:14px}.sbtn:hover{background:#222630}
+.sbtn.go{background:var(--amber);border-color:var(--amber);color:#1A1306}.sbtn:disabled{opacity:.6;cursor:default}
+.sw{flex:none;width:44px;height:26px;border-radius:13px;background:#2B3140;position:relative}.sw:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#C3C8D0;transition:left .15s}
+.sr[aria-checked=true] .sw{background:var(--amber)}.sr[aria-checked=true] .sw:after{left:21px;background:#1A1306}
+button.sr{width:100%;text-align:left;padding:0}.sr+.sr{margin-top:4px}
 .modal .vid{aspect-ratio:16/9;background:#000}.modal iframe,.modal video{width:100%;height:100%;border:0}
 .modal .mb{padding:16px 18px}.modal .mb a.btn{display:inline-block;margin-top:12px;background:var(--amber);color:#1A1306;font-weight:600;padding:9px 16px;border-radius:8px;text-decoration:none}
 .cur{outline:2px solid var(--amber);outline-offset:2px}
 @media (max-width:1100px){
+ .topr{order:3}
  .top{flex-wrap:wrap;padding:12px 16px}.topr{flex-basis:100%;justify-content:space-between}.upd{text-align:right}
  .shell{grid-template-columns:minmax(0,1fr);padding:0 16px 48px;gap:0}
  .side{position:static;padding-top:12px}.side h4{display:none}
@@ -119,6 +133,7 @@ footer{margin-top:40px;padding:20px 24px;border-top:1px solid var(--line);color:
   <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="q" type="search" placeholder="Search all stories, both tabs" autocomplete="off" aria-label="Search"><kbd>/</kbd></label>
   <div class="upd" id="upd"></div>
  </div>
+ <button class="gear" data-act="settings" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24"><path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.3a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.8l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.3a2 2 0 0 1 1 1.7v.2a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.3a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.8v-.5a2 2 0 0 1 1-1.7l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.3a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
 </header>
 <div class="ticker"><span class="latest">LATEST</span><div class="tk"><div class="tkin" id="tk"></div></div></div>
 <div class="shell">
@@ -135,11 +150,12 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const safe=u=>typeof u==='string'&&u.startsWith('https://')?u:'';
 const store={get(k,d){try{const v=localStorage.getItem('wired.'+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem('wired.'+k,JSON.stringify(v))}catch{}}};
+const VERSION=7; // keep equal to the number in sw.js CACHE
 const TOPICS=[['Politics','Politics and Government','politics'],['Business','Business and Economy','business'],['Tech','Tech and Science','tech'],['Entertainment','Entertainment and Sports','ent']];
 const topicOf=c=>c==='Sports'?'Entertainment':c;
 const tcolor=c=>{const t=TOPICS.find(t=>t[0]===topicOf(c));return `var(--${t?t[2]:'gen'})`};
 const ico={bm:'<svg viewBox="0 0 24 24"><path d="M6.5 4h11v16l-5.5-4-5.5 4z"/></svg>'};
-const S={region:store.get('region','PH')==='World'?'World':'PH',topic:'All',view:'feed',q:'',news:null,saved:store.get('saved',[]),err:'',cur:-1};
+const S={region:store.get('region','PH')==='World'?'World':'PH',topic:'All',view:'feed',q:'',news:null,saved:store.get('saved',[]),hide:store.get('hide',[]),err:'',cur:-1};
 const PH_TZ='Asia/Manila';
 const all=()=>S.news?[...(S.news.regions.PH||[]),...(S.news.regions.World||[])]:[];
 const byId=id=>all().find(i=>i.id===id)||S.saved.find(i=>i.id===id);
@@ -150,7 +166,7 @@ const bad=new Set(); // photos that would not load on this device
 const hasPic=i=>!!(i.yt||safe(i.video)||(safe(i.img)&&!bad.has(i.id)));
 const picsFirst=l=>[...l.filter(hasPic),...l.filter(i=>!hasPic(i))];
 const WEEK=7*864e5;
-const fresh=i=>Date.now()-Date.parse(i.time)<WEEK;
+const fresh=i=>Date.now()-Date.parse(i.time)<WEEK&&!S.hide.includes(i.source);
 const items=(region=S.region)=>((S.news?.regions[region])||[]).filter(fresh).sort((a,b)=>Date.parse(b.time)-Date.parse(a.time));
 function rel(iso){
   const t=Date.parse(iso),m=Math.max(0,(Date.now()-t)/6e4);
@@ -267,7 +283,41 @@ function renderHead(){
 }
 function render(){renderHead();renderTicker();renderSide();renderFeed();renderPanel()}
 function modal(html){$('#modal').innerHTML=html;$('#dim').classList.add('open')}
-function closeModal(){$('#dim').classList.remove('open');$('#modal').innerHTML=''}
+function closeModal(){$('#dim').classList.remove('open');$('#modal').className='modal';$('#modal').innerHTML='';if(S.from){S.from.focus();S.from=null}}
+const newsLine=()=>S.news?`Last updated ${tm(S.news.updated)}. Next update ${tm(S.news.next)}.`:'Not loaded yet.';
+function settings(){
+  const outlets=[...new Set((S.news?Object.values({a:S.news.regions.PH||[],b:S.news.regions.World||[]}).flat():[]).map(i=>i.source).concat(S.hide))].sort((a,b)=>a.localeCompare(b));
+  modal(`<div class="sh"><h2 id="st">Settings</h2><button data-act="close" aria-label="Close settings">×</button></div>
+  <section class="sg"><h4>Updates</h4>
+   <div class="sr"><div>App version ${VERSION}<small id="uapp" role="status">New versions install by themselves.</small></div><button class="sbtn go" id="bapp" data-act="checkapp">Check for updates</button></div>
+   <div class="sr"><div>News<small id="unews" role="status">${esc(newsLine())}</small></div><button class="sbtn" id="bnews" data-act="checknews">Get latest news</button></div></section>
+  <section class="sg"><h4>Outlets</h4><div class="sr" style="min-height:0"><small>Turn off an outlet to hide its stories on this device.</small></div>
+   ${outlets.map(o=>`<button class="sr" role="switch" aria-checked="${!S.hide.includes(o)}" data-act="outlet" data-v="${esc(o)}"><span>${esc(o)}</span><span class="sw"></span></button>`).join('')}</section>
+  <section class="sg"><h4>Keyboard shortcuts</h4><div class="sr"><span>Search</span><kbd>/</kbd></div><div class="sr"><span>Next or previous story</span><span><kbd>J</kbd> <kbd>K</kbd></span></div><div class="sr"><span>Close a pop-up</span><kbd>Esc</kbd></div></section>`);
+  $('#modal').classList.add('set');$('#modal [data-act=close]').focus();
+}
+// Compares the released version number with this page's, then installs and reloads if it is newer.
+async function checkApp(){
+  const say=t=>{const e=$('#uapp');if(e)e.textContent=t},b=$('#bapp');b.disabled=true;say('Checking…');
+  try{
+    const r=await fetch('sw.js?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;
+    const v=+((await r.text()).match(/wired-v(\d+)/)||[])[1];if(!v)throw 0;
+    if(v<=VERSION)say('You have the latest version.');
+    else{
+      say(`Installing version ${v}…`);
+      const reg=await navigator.serviceWorker?.getRegistration().catch(()=>null);
+      if(reg)await Promise.race([new Promise(d=>{navigator.serviceWorker.addEventListener('controllerchange',d,{once:true});reg.update().catch(d)}),new Promise(d=>setTimeout(d,8000))]);
+      location.reload();return;
+    }
+  }catch{say('Could not check. Make sure you are online, then try again.')}
+  if($('#bapp'))$('#bapp').disabled=false;
+}
+async function checkNews(){
+  const was=S.news?.updated,b=$('#bnews');b.disabled=true;$('#unews').textContent='Checking…';
+  // ask the server directly first: offline, the saved copy of the news would look current
+  const ok=await fetch('sw.js?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok).catch(()=>false)&&await load();
+  if($('#unews')){$('#unews').textContent=!ok?'Could not check. Make sure you are online, then try again.':S.news.updated!==was?'New stories loaded. '+newsLine():'You have the latest news. '+newsLine();$('#bnews').disabled=false}
+}
 function play(i){
   const v=i.yt?`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(i.yt)}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="Video"></iframe>`:`<video src="${esc(safe(i.video))}" controls autoplay playsinline></video>`;
   modal(`<div class="vid">${v}</div><div class="mb"><div class="topic" style="color:${tcolor(i.category)}">${esc(i.source)} · ${esc(rel(i.time))}</div><h3>${esc(i.title)}</h3><a class="btn" href="${esc(safe(i.link))}" target="_blank" rel="noopener">Open on ${esc(i.source)}</a></div>`);
@@ -279,6 +329,11 @@ document.addEventListener('click',e=>{
   const a=b.dataset.act,v=b.dataset.v;
   if(a==='region'){store.set('region',v);go({region:v,topic:'All',view:'feed'})}
   else if(a==='topic')go({topic:S.topic===v&&b.closest('.side')?'All':v,view:'feed'});
+  else if(a==='settings'){S.from=b;settings()}
+  else if(a==='close')closeModal();
+  else if(a==='checkapp')checkApp();
+  else if(a==='checknews')checkNews();
+  else if(a==='outlet'){S.hide=S.hide.includes(v)?S.hide.filter(x=>x!==v):[...S.hide,v];store.set('hide',S.hide);b.setAttribute('aria-checked',!S.hide.includes(v));render()}
   else if(a==='saved')go({view:'saved'});
   else if(a==='save'){const id=b.dataset.id;if(isSaved(id))S.saved=S.saved.filter(x=>x.id!==id);else{const it=byId(id);if(it)S.saved.unshift(it)}store.set('saved',S.saved);if(S.view==='saved')renderFeed();else{b.classList.toggle('on',isSaved(id))}}
   else if(a==='play'){const it=byId(b.dataset.id);if(it&&(it.yt||safe(it.video)))play(it)}
@@ -290,7 +345,7 @@ const btt=$('#btt');btt.onclick=()=>scrollTo({top:0,behavior:'smooth'});
 addEventListener('scroll',()=>{btt.classList.toggle('show',scrollY>600);fill()},{passive:true});
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){closeModal();return}
-  if(e.target.closest('input,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;
+  if($('#dim').classList.contains('open')||e.target.closest('input,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.key==='/'){e.preventDefault();q.focus();return}
   if(e.key==='j'||e.key==='k'){
     const els=[...document.querySelectorAll('#main article')].sort((x,y)=>(x.dataset.n??-1)-(y.dataset.n??-1));if(!els.length)return;
@@ -299,16 +354,17 @@ document.addEventListener('keydown',e=>{
   }
 });
 async function load(){
+  let ok=true;
   try{const r=await fetch('data/news.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;S.news=await r.json();S.err=''}
-  catch{S.err=S.news?'':'Couldn’t load stories. Check your connection and reload.'}
-  render();
+  catch{ok=false;S.err=S.news?'':'Couldn’t load stories. Check your connection and reload.'}
+  render();return ok;
 }
 render();load();
 setInterval(()=>{if(document.visibilityState==='visible')renderHead()},6e4);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(!S.news||Date.now()>Date.parse(S.news.next)+5*6e4))load()});
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})).catch(()=>{}));
 // A new version took over: reload once so the old page does not linger.
-if(navigator.serviceWorker?.controller)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!$('#dim').classList.contains('open'))location.reload()},{once:true});
+if(navigator.serviceWorker?.controller)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!$('#dim .vid'))location.reload()},{once:true});
 }
 </script>
 </body>
