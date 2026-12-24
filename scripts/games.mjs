@@ -198,7 +198,8 @@ export async function updateGames(ROOT, opts = {}) {
   log.push(`details: ${Object.keys(apps).length} games, ${wrote} files changed, ${hov} recent-review lookups`);
 
   // ---- 5. Sales calendar (name and end time only when known) ----
-  const sales = (opts.sales || []).filter(s => !s.ends || Date.parse(s.ends) > Date.now());
+  const sales = await currentSale(secs.sale.map(id => apps[id]), opts.sales);
+  log.push('sale: ' + (sales[0] ? `${sales[0].name}${sales[0].ends ? ', ends ' + sales[0].ends : ', no end date'}` : 'none'));
   const cors = opts.probe ? await probeVideo(Object.values(apps).length ? det[Object.keys(apps)[0]] : null) : '';
   if (cors) log.push(cors);
   // never replace a good file with an empty one
@@ -207,6 +208,24 @@ export async function updateGames(ROOT, opts = {}) {
   const prune = Object.fromEntries(Object.entries(apps).filter(([id]) => listed.has(+id) || seen[id]));
   await fs.writeFile(file, JSON.stringify({ updated: new Date().toISOString(), sales, hero, sections: secs, genres: gen, players, apps: prune, seen }));
   return log.join('; ');
+}
+
+// The big seasonal sale comes from Steam's own home page (it says "The Steam Winter Sale is on now").
+// The end time is the one Steam gives most of the discounted games; with no clear answer, no date is shown.
+async function currentSale(sold, manual = []) {
+  try {
+    const h = await http(`${STORE}/?cc=ph&l=english`, false);
+    if (/bIsSeasonalSale:\s*1/.test(h)) {
+      const m = h.match(/The (Steam [^<>"]{3,40}? Sale) is on now/i);
+      if (m) {
+        const n = {}; for (const a of sold) if (a.e) n[a.e] = (n[a.e] || 0) + 1;
+        const [e, c] = Object.entries(n).sort((x, y) => y[1] - x[1])[0] || [];
+        const img = (h.match(/https:\/\/shared\.[a-z]+\.steamstatic\.com\/store_item_assets\/steam\/clusters\/seasonalsales\/[\w\/]+\/page_bg_english\.webp\?t=\d+/) || [''])[0];
+        return [{ name: m[1], url: STORE + '/', img, ends: e && c >= sold.length * 0.4 ? new Date(e * 1000).toISOString() : null }];
+      }
+    }
+    return []; // no major sale on Steam's home page right now
+  } catch { return manual.filter(x => !x.ends || Date.parse(x.ends) > Date.now()); }
 }
 
 // Can a browser on the app's own site play Steam's trailer? Logged only, so a failure is easy to spot.
