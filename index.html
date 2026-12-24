@@ -205,7 +205,8 @@ button.sr{width:100%;text-align:left;padding:0}.sr+.sr{margin-top:4px}
 .gx .pu{font-size:13px;color:var(--muted);margin:6px 0 0}
 .gx .major{display:block;margin:12px 0 4px;color:inherit;text-decoration:none}.gx .major h2{font:700 clamp(34px,4vw,56px)/1.1 var(--serif);color:var(--amber)}.gx .major:hover h2{text-decoration:underline;text-underline-offset:6px}
 .gx .sbanner{display:block;width:100%;max-width:1400px;height:auto;margin:0 auto}
-.gx .saleend{margin:6px 0 16px;font-size:17px;color:var(--body)}.gx .saleend b{color:var(--amber);font-weight:600}
+/* sale prices and discount labels are green */
+.gx .major{margin-bottom:16px}.gx .price .now,#sd .price .now{color:#5BD68A}.gx .nw,#sd .nw{background:#5BD68A;color:#0F1115}
 .gx .hc{container-type:inline-size}.gx .hcv{overflow:hidden;border-radius:14px}.gx .hct{display:flex;transition:transform .45s ease}
 .gx .hs .hi{aspect-ratio:21/9}.gx .hs .hi:after{display:none}.gx .hs .hi img{transition:none}
 .gx .hs .hb .hf{flex-wrap:wrap}
@@ -270,7 +271,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const safe=u=>typeof u==='string'&&u.startsWith('https://')?u:'';
 const store={get(k,d){try{const v=localStorage.getItem('wired.'+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem('wired.'+k,JSON.stringify(v))}catch{}}};
-const VERSION=34; // keep equal to the number in sw.js CACHE
+const VERSION=35; // keep equal to the number in sw.js CACHE
 const TOPICS=[['Politics','Politics and Government','politics'],['Business','Business and Economy','business'],['Tech','Tech and Science','tech'],['Entertainment','Entertainment and Sports','ent']];
 const topicOf=c=>c==='Sports'?'Entertainment':c;
 const tcolor=c=>{const t=TOPICS.find(t=>t[0]===topicOf(c));return `var(--${t?t[2]:'gen'})`};
@@ -687,7 +688,7 @@ function gamesFeed(){
   const saleBlock=`<section><div class="mhead"><h2>Currently on Sale</h2><span class="msub">Biggest discounts first. End dates in Philippine time</span></div>${sale.length?`<div id="gl-sale"></div><div class="morew" id="gm-sale"><button class="more" data-act="gmore" data-v="sale">Show More</button></div>`:`<div class="gstate"><h3>No sales to show right now</h3>It fills in at the next update.</div>`}</section>`;
   gl.sale=sale;
   return `<div class="gx"><div class="pu">Prices updated ${esc(tm(G.updated))}, Philippine time${old?'. These prices may be out of date; the latest ones could not be loaded.':''}</div>
-  ${sl?`<a class="major" href="${esc(safe(sl.url)||'https://store.steampowered.com/')}" target="_blank" rel="noopener">${safe(sl.img)?`<img class="sbanner" src="${esc(sl.img)}" alt="${esc(sl.name)}, on now" onerror="this.parentNode.innerHTML='<h2>'+this.alt.replace(', on now','')+'</h2>'">`:`<h2>${esc(sl.name)}</h2>`}</a>${sl.ends?`<div class="saleend">Ends <b>${esc(new Date(sl.ends).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:PH_TZ}))}</b>, Philippine time</div>`:''}`:''}
+  ${sl?`<a class="major" href="${esc(safe(sl.url)||'https://store.steampowered.com/')}" target="_blank" rel="noopener">${safe(sl.img)?`<img class="sbanner" src="${esc(sl.img)}" alt="${esc(sl.name)}, on now" onerror="this.parentNode.innerHTML='<h2>'+this.alt.replace(', on now','')+'</h2>'">`:`<h2>${esc(sl.name)}</h2>`}</a>`:''}
   ${hero}${saleBlock}${list.map(sec).join('')}</div>`;
 }
 function laySale(){
