@@ -207,6 +207,10 @@ button.sr{width:100%;text-align:left;padding:0}.sr+.sr{margin-top:4px}
 .gx .sbanner{display:block;width:100%;max-width:1400px;height:auto;margin:0 auto}
 /* sale prices and discount labels are green */
 .gx .major{margin-bottom:16px}.gx .price .now,#sd .price .now{color:#5BD68A}.gx .nw,#sd .nw{background:#5BD68A;color:#0F1115}
+.gx .gc .ttl{margin-top:0}.gx .gc .ch{margin-top:4px}
+.gx .hs .nw{z-index:2;left:18px;top:18px;font-size:24px;line-height:1.3;padding:5px 14px;border-radius:8px}
+.gx .hs .hp{position:absolute;z-index:2;right:18px;bottom:18px;background:rgba(15,17,21,.88);border-radius:8px;padding:8px 16px;gap:2px 12px}.gx .hs .hp .now{font-size:32px;line-height:1.2}.gx .hs .hp .old{font-size:20px;color:#C3C8D0}
+.gx .hs .hb .hf{min-height:0}
 .gx .hc{container-type:inline-size}.gx .hcv{overflow:hidden;border-radius:14px}.gx .hct{display:flex;transition:transform .45s ease}
 .gx .hs .hi{aspect-ratio:21/9}.gx .hs .hi:after{display:none}.gx .hs .hi img{transition:none}
 .gx .hs .hb .hf{flex-wrap:wrap}
@@ -271,7 +275,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const safe=u=>typeof u==='string'&&u.startsWith('https://')?u:'';
 const store={get(k,d){try{const v=localStorage.getItem('wired.'+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem('wired.'+k,JSON.stringify(v))}catch{}}};
-const VERSION=35; // keep equal to the number in sw.js CACHE
+const VERSION=36; // keep equal to the number in sw.js CACHE
 const TOPICS=[['Politics','Politics and Government','politics'],['Business','Business and Economy','business'],['Tech','Tech and Science','tech'],['Entertainment','Entertainment and Sports','ent']];
 const topicOf=c=>c==='Sports'?'Entertainment':c;
 const tcolor=c=>{const t=TOPICS.find(t=>t[0]===topicOf(c));return `var(--${t?t[2]:'gen'})`};
@@ -650,7 +654,7 @@ function gCard(id,o={}){
   const a=o.a||gA(id);if(!a)return '';
   let g=a.g||[];if(o.first&&g.includes(o.first))g=[o.first,...g.filter(x=>x!==o.first)];
   const sale=onSale(a);
-  return `<div class="vc gc${o.big?' big':''}" data-act="game" data-id="${id}" role="button" tabindex="0"><div class="thumb">${sale?`<span class="nw">-${a.d}%</span>`:''}<img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" src="${esc(safe(a.c)||safe(a.h))}" data-h="${esc(safe(a.h))}" onerror="gImg(this)"></div><div class="info"><div class="ch">${esc(g.slice(0,2).join(' · '))}</div><div class="ttl">${esc(a.n)}</div>${gRate(a)}${o.when?`<div class="when">${o.when}</div>`:''}<div class="foot"><div class="price">${gPrice(a,o.soon)}</div>${gSave(id)}</div></div></div>`;
+  return `<div class="vc gc${o.big?' big':''}" data-act="game" data-id="${id}" role="button" tabindex="0"><div class="thumb">${sale?`<span class="nw">-${a.d}%</span>`:''}<img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" src="${esc(safe(a.c)||safe(a.h))}" data-h="${esc(safe(a.h))}" onerror="gImg(this)"></div><div class="info"><div class="ttl">${esc(a.n)}</div><div class="ch">${esc(g.slice(0,2).join(' · '))}</div>${gRate(a)}${o.when?`<div class="when">${o.when}</div>`:''}<div class="foot"><div class="price">${gPrice(a,o.soon)}</div>${gSave(id)}</div></div></div>`;
 }
 const soonWhen=a=>{const r=a.rl;if(!r)return '';return `<span class="chip ${r.exact?'c':'e'}">${r.exact?'Confirmed':'Estimated'}</span>${r.exact?gDate(r.ts,'UTC'):esc(r.msg||'Coming soon')}`};
 // Every row fills the full width: cards are dealt into rows of equal count, so there are never holes.
@@ -678,7 +682,7 @@ function gamesFeed(){
   const {sale,list}=gSections();
   const sl=(G.sales||[]).find(s=>!s.ends||Date.parse(s.ends)>Date.now());
   const heroIds=(G.hero||[]).filter(id=>onSale(G.apps[id]));
-  const hero=heroIds.length?`<div class="hc" data-n="${heroIds.length}" data-i="0"><div class="hcv"><div class="hct">${heroIds.map(id=>{const a=G.apps[id];return `<div class="hs" data-act="game" data-id="${id}" role="button" tabindex="0"><div class="hi"><img alt="" referrerpolicy="no-referrer" src="${esc(safe(a.hi)||safe(a.c))}" data-h="${esc(safe(a.c)||safe(a.h))}" onerror="gImg(this)"></div><div class="hb"><span class="mtag">TOP SALE · -${a.d}%${a.g?.length?' · '+esc(a.g.slice(0,2).join(' · ').toUpperCase()):''}</span><h3>${esc(a.n)}</h3>${a.ds?`<p>${esc(a.ds)}</p>`:''}<div class="hf"><span class="msub">${a.e?'Ends '+gDate(a.e):''}</span><div class="price">${gPrice(a)}</div></div></div></div>`}).join('')}</div></div>
+  const hero=heroIds.length?`<div class="hc" data-n="${heroIds.length}" data-i="0"><div class="hcv"><div class="hct">${heroIds.map(id=>{const a=G.apps[id];return `<div class="hs" data-act="game" data-id="${id}" role="button" tabindex="0"><div class="hi"><span class="nw">-${a.d}%</span><img alt="" referrerpolicy="no-referrer" src="${esc(safe(a.hi)||safe(a.c))}" data-h="${esc(safe(a.c)||safe(a.h))}" onerror="gImg(this)"><div class="price hp">${gPrice(a)}</div></div><div class="hb"><span class="mtag">TOP SALE${a.g?.length?' · '+esc(a.g.slice(0,2).join(' · ').toUpperCase()):''}</span><h3>${esc(a.n)}</h3>${a.ds?`<p>${esc(a.ds)}</p>`:''}<div class="hf"><span class="msub">${a.e?'Ends '+gDate(a.e):''}</span></div></div></div>`}).join('')}</div></div>
    <button class="car prev" data-act="hero" data-v="-1" aria-label="Previous" disabled><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
    <button class="car next" data-act="hero" data-v="1" aria-label="Next"${heroIds.length<2?' disabled':''}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
    <div class="hdots">${heroIds.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div></div>`:'';
