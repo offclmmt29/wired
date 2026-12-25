@@ -41,6 +41,9 @@ kbd{font:500 12px var(--sans);border:1px solid var(--line);border-bottom-width:2
 @keyframes tick{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.tkin{animation:none}.tk{overflow-x:auto}}
 .shr{display:inline-grid;place-items:center;width:36px;height:36px;padding:0;border-radius:8px;background:none;border:1px solid var(--line);color:var(--body);font-size:13px;cursor:pointer}.shr:hover{background:#222630;color:var(--text)}.shr.ok{color:var(--amber);border-color:var(--amber)}
+.vc .ch{margin-top:2px}.vc .foot .acts{display:flex;align-items:center;flex:none}
+.shr2{width:28px;height:28px;background:none;border:0;border-radius:8px;display:grid;place-items:center;padding:0;cursor:pointer;color:var(--muted);flex:none}.shr2:hover{background:#222630;color:var(--text)}.shr2.ok{color:var(--amber)}
+.nf .nft{position:relative;padding-right:84px}.nf .nfa{position:absolute;right:6px;bottom:6px;display:flex;align-items:center}.nf .nfa .tsv{position:static;width:28px;height:28px;background:none;border:0;border-radius:8px;display:grid;place-items:center;padding:0}.nf .nfa .tsv svg{stroke:var(--muted);fill:none}.nf .nfa .tsv:hover{background:#222630}.nf .nfa .tsv.on svg{fill:var(--amber);stroke:var(--amber)}
 .shell.mvs{grid-template-columns:minmax(0,1fr) 420px}.phd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}.phd h4{font:800 15px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0}.phd small{font-size:12px;color:var(--muted)}.pr{display:flex;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none;cursor:pointer}.phd+.pr{border-top:0;padding-top:0}.pr:last-child{padding-bottom:0}.pim{position:relative;flex:none;width:176px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#000}.pim img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}.pr:hover .pim img{transform:scale(1.04)}.pim:after{content:'';position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px;opacity:.25;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 52'%3E%3Cpath fill='%23fff' fill-rule='evenodd' d='M26 0a26 26 0 1 0 0 52a26 26 0 1 0 0-52zM20 15.5L38 26L20 36.5z'/%3E%3C/svg%3E") center/contain no-repeat}.pn{font:700 22px var(--serif);color:var(--amber);width:16px;text-align:center;flex:none}.ptx{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}.ptx b{font:700 16px/20px var(--serif)}.ptx small{font-size:12px;color:var(--muted)}.ptx .ds{color:var(--body);line-height:17px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.mo{font:700 13px var(--sans);color:var(--amber)}.pdt{position:absolute;left:8px;top:8px;z-index:2;background:#0F1115e6;border:1px solid var(--line);border-radius:8px;padding:4px 9px;display:flex;flex-direction:column;align-items:center}.pdt i{font-style:normal;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--amber);font-weight:700}.pdt b{font:700 17px/1 var(--serif)}
 .shell{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;padding:0 24px 48px;align-items:start}
 .panel{position:sticky;top:132px;padding-top:12px}
@@ -275,7 +278,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const safe=u=>typeof u==='string'&&u.startsWith('https://')?u:'';
 const store={get(k,d){try{const v=localStorage.getItem('wired.'+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem('wired.'+k,JSON.stringify(v))}catch{}}};
-const VERSION=38; // keep equal to the number in sw.js CACHE
+const VERSION=39; // keep equal to the number in sw.js CACHE
 const TOPICS=[['Politics','Politics and Government','politics'],['Business','Business and Economy','business'],['Tech','Tech and Science','tech'],['Entertainment','Entertainment and Sports','ent']];
 const topicOf=c=>c==='Sports'?'Entertainment':c;
 const tcolor=c=>{const t=TOPICS.find(t=>t[0]===topicOf(c));return `var(--${t?t[2]:'gen'})`};
@@ -336,7 +339,7 @@ function trending(){
 }
 function renderSide(){
   const n=S.view==='feed',pill=(act,v,label,on,extra='')=>`<button class="pill" data-act="${act}" data-v="${v}" aria-pressed="${on}">${extra}${label}</button>`;
-  $('#side').innerHTML=`<div class="pills">${pill('tab','news','News',n&&S.tab==='news')}${pill('tab','movies','Movies',n&&S.tab==='movies')}${pill('tab','games','Games',n&&S.tab==='games')}${pill('saved','saved','Saved',S.view==='saved',ico.bm)}</div>`;
+  $('#side').innerHTML=`<div class="pills">${pill('tab','news','News',n&&S.tab==='news')}${pill('tab','movies','Movies',n&&S.tab==='movies')}${pill('tab','games','Games',n&&S.tab==='games')}${S.tab==='movies'&&S.view!=='saved'?'':pill('saved','saved','Saved',S.view==='saved',ico.bm)}</div>`;
 }
 function fuelBox(){
   const f=S.news?.fuel;if(!f)return '';
@@ -487,7 +490,9 @@ function groups(){
 const tItem=t=>({id:'yt:'+t.yt,title:t.title,link:'https://www.youtube.com/watch?v='+t.yt,source:t.channel,site:'youtube.com',category:'Entertainment',time:t.time,yt:t.yt,img:tthumb(t,'hqdefault'),excerpt:'',region:'World'});
 const tsave=t=>`<button class="sv tsv ${isSaved('yt:'+t.yt)?'on':''}" data-act="save" data-id="yt:${esc(t.yt)}" aria-label="Save to watchlist" title="Save to watchlist">${ico.bm}</button>`;
 const vdate=t=>new Date(t.time).toLocaleDateString('en-US',{timeZone:PH_TZ,month:'short',day:'numeric'});
-const vcard=(g,size)=>{const t=g[0],v=gviews(g);return `<div class="vc ${size||''}" data-act="trail" data-id="${esc(t.yt)}" role="button" tabindex="0"><div class="thumb"><img src="${tthumb(t,size==='xl'?'maxresdefault':'hqdefault')}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${tthumb(t,'hqdefault')}'">${fresh2(t)?'<span class="nw">NEW</span>':''}</div><div class="info"><div class="ch">${esc(t.channel)}</div><h3 class="ttl">${esc(clean(t.title))}</h3><div class="foot"><span class="meta">${esc(vdate(t))}${v?' · '+vfmt(v)+' views':''}${g.length>1?' · '+g.length+' versions':''}</span>${tsave(t)}</div></div></div>`};
+const SHI='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg>';
+const shbtn=yt=>`<button class="shr2" data-act="share" data-id="${esc(yt)}" aria-label="Share trailer" title="Share trailer">${SHI}</button>`;
+const vcard=(g,size)=>{const t=g[0],v=gviews(g);return `<div class="vc ${size||''}" data-act="trail" data-id="${esc(t.yt)}" role="button" tabindex="0"><div class="thumb"><img src="${tthumb(t,size==='xl'?'maxresdefault':'hqdefault')}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${tthumb(t,'hqdefault')}'">${fresh2(t)?'<span class="nw">NEW</span>':''}</div><div class="info"><h3 class="ttl">${esc(clean(t.title))}</h3><div class="ch">${esc(t.channel)}</div><div class="foot"><span class="meta">${esc(vdate(t))}${v?' · '+vfmt(v)+' views':''}${g.length>1?' · '+g.length+' versions':''}</span><span class="acts">${shbtn(t.yt)}${tsave(t)}</span></div></div></div>`};
 const tcard=g=>vcard(g,'xl'),ccard=({g,size})=>vcard(g,size);
 // Seamless packing, newest first into the shortest column. No card is stretched past its text: small height
 // differences are shared out over the cards above, at most MAXG pixels each: up to 10 around the text, the rest in the picture.
@@ -549,7 +554,7 @@ function netflixList(){
   }
   return l;
 }
-const ncard=i=>`<div class="nf" data-act="nflx" data-title="${esc(i.title)}" ${i.yt?`data-id="${esc(i.yt)}" `:''}role="button" tabindex="0"><div class="nfi"><img src="${esc(i.img)}" alt="" loading="lazy" onerror="this.remove()"><span class="nn">N</span>${i.tag?`<span class="kd">${esc(i.tag)}</span>`:''}</div><div class="nft"><b>${esc(i.title)}</b><small>${esc(i.sub)}</small></div></div>`;
+const ncard=i=>`<div class="nf" data-act="nflx" data-title="${esc(i.title)}" ${i.yt?`data-id="${esc(i.yt)}" `:''}role="button" tabindex="0"><div class="nfi"><img src="${esc(i.img)}" alt="" loading="lazy" onerror="this.remove()"><span class="nn">N</span>${i.tag?`<span class="kd">${esc(i.tag)}</span>`:''}</div><div class="nft"><b>${esc(i.title)}</b><small>${esc(i.sub)}</small>${i.yt?`<span class="nfa">${shbtn(i.yt)}<button class="sv tsv${isSaved('yt:'+i.yt)?' on':''}" data-act="save" data-id="yt:${esc(i.yt)}" aria-label="Save to watchlist" title="Save to watchlist">${ico.bm}</button></span>`:''}</div></div>`;
 function nflxRow(){
   const l=netflixList();if(!l.length)return '';
   return `<section class="nfsec"><div class="mhead" style="margin-top:0"><h2>What's new on Netflix</h2><span class="msub">${l.length} trailers and teasers from Netflix's YouTube channels</span></div>
