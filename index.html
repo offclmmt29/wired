@@ -275,7 +275,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const safe=u=>typeof u==='string'&&u.startsWith('https://')?u:'';
 const store={get(k,d){try{const v=localStorage.getItem('wired.'+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem('wired.'+k,JSON.stringify(v))}catch{}}};
-const VERSION=37; // keep equal to the number in sw.js CACHE
+const VERSION=38; // keep equal to the number in sw.js CACHE
 const TOPICS=[['Politics','Politics and Government','politics'],['Business','Business and Economy','business'],['Tech','Tech and Science','tech'],['Entertainment','Entertainment and Sports','ent']];
 const topicOf=c=>c==='Sports'?'Entertainment':c;
 const tcolor=c=>{const t=TOPICS.find(t=>t[0]===topicOf(c));return `var(--${t?t[2]:'gen'})`};
@@ -627,7 +627,7 @@ function moviePanel(){
   const row=(g,o={})=>{const t=g[0];return `<a class="pr" data-act="trail" data-id="${esc(t.yt)}" role="button" tabindex="0">${o.n?`<span class="pn">${o.n}</span>`:''}<span class="pim"><img src="${tthumb(t,'hqdefault')}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">${o.badge||''}</span><span class="ptx"><b>${esc(clean(t.title))}</b>${o.nowhen?'':when(g)}${dsc(g)?`<small class="ds">${esc(dsc(g))}</small>`:''}<small>${o.meta}</small></span></a>`};
   const top=gs.filter(g=>now-Date.parse(g[0].time)<60*864e5).sort((a,b)=>gviews(b)-gviews(a)).slice(0,5);
   const soon=gs.filter(g=>{const r=info.get(g);return r&&!r.yearOnly&&r.end>=now}).sort((a,b)=>info.get(a).sort-info.get(b).sort).slice(0,6);
-  const wl=S.saved.filter(i=>String(i.id).startsWith('yt:')).slice(0,3).map(i=>gs.find(g=>g.some(t=>t.yt===i.yt))).filter(Boolean);
+  const wl=S.saved.filter(i=>String(i.id).startsWith('yt:')).slice(0,3).map(i=>gs.find(g=>g.some(t=>t.yt===i.yt))||[{yt:i.yt,title:i.title,channel:i.source||'',time:i.time,views:0}]);
   const box=(h,s,body)=>`<section class="pbox"><div class="phd"><h4>${h}</h4><small>${s}</small></div>${body}</section>`;
   $('#panel').innerHTML=
     box('Most watched trailers','Last 60 days',top.length?top.map((g,n)=>row(g,{n:n+1,meta:esc(vfmt(gviews(g)))+' views on YouTube'})).join(''):'<div class="msub">No trailers yet.</div>')+
@@ -801,7 +801,7 @@ document.addEventListener('click',e=>{
   else if(a==='checknews')checkNews();
   else if(a==='outlet'){S.hide=S.hide.includes(v)?S.hide.filter(x=>x!==v):[...S.hide,v];store.set('hide',S.hide);b.setAttribute('aria-checked',!S.hide.includes(v));render()}
   else if(a==='saved')go({view:'saved'});
-  else if(a==='save'){const id=b.dataset.id;if(isSaved(id))S.saved=S.saved.filter(x=>x.id!==id);else{const it=byId(id);if(it)S.saved.unshift(it)}store.set('saved',S.saved);if(S.view==='saved')renderFeed();else{b.classList.toggle('on',isSaved(id))}}
+  else if(a==='save'){const id=b.dataset.id;if(isSaved(id))S.saved=S.saved.filter(x=>x.id!==id);else{const it=byId(id);if(it)S.saved.unshift(it)}store.set('saved',S.saved);if(S.view==='saved')renderFeed();else{b.classList.toggle('on',isSaved(id));if(S.tab==='movies')renderPanel()}}
   else if(a==='play'){if(b.href){if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault()}S.from=b;const it=byId(b.dataset.id);if(it&&(it.yt||safe(it.video)))play(it)}
 });
 const carState=r=>{const w=r.closest('.carw');w.querySelector('.prev').disabled=r.scrollLeft<4;w.querySelector('.next').disabled=r.scrollLeft+r.clientWidth>=r.scrollWidth-4};
