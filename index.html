@@ -177,14 +177,14 @@ button.sr{width:100%;text-align:left;padding:0}.sr+.sr{margin-top:4px}
 .vc:not(.xl) .thumb img{position:absolute;left:0;top:-16.67%;height:133.34%}
 .vc .thumb:after{content:"";position:absolute;inset:0;margin:auto;width:26px;height:26px;opacity:.25;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 52'%3E%3Cpath fill='%23fff' fill-rule='evenodd' d='M26 0a26 26 0 1 0 0 52a26 26 0 1 0 0-52zM20 15.5L38 26L20 36.5z'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 3px rgba(0,0,0,.5))}
 .vc .nw{position:absolute;left:8px;top:8px;right:auto!important}
-.vc .info{flex:1;display:flex;flex-direction:column;padding:12px 5px 4px 14px;border-top:1px solid var(--line)}
-.vc .ch{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.02em;color:var(--amber);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:9px}
-.vc .ttl{font:700 20px/24px var(--serif);margin-top:4px;padding-right:9px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--text)}
-.vc.xl .ttl{font-size:24px;line-height:28px}
-.vc .foot{margin-top:auto;padding-top:2px;display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:40px}
-.vc .meta{font-size:12px;line-height:16px;color:var(--muted)}
-.vc .tsv{position:static;width:36px;height:36px;background:none;border:0;border-radius:8px;display:grid;place-items:center;flex:none}.vc .tsv svg{stroke:var(--muted);fill:none}.vc .tsv:hover{background:#222630}.vc .tsv.on svg{fill:var(--amber);stroke:var(--amber)}
-@container (max-width:200px){.vc .meta{font-size:11px;white-space:nowrap}.vc .ttl{font-size:17px;line-height:22px}}
+.vc .info{flex:1;display:flex;flex-direction:column;padding:8px 4px 2px 12px;border-top:1px solid var(--line)}
+.vc .ch{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.02em;color:var(--amber);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px}
+.vc .ttl{font:700 18px/22px var(--serif);margin-top:1px;padding-right:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--text)}
+.vc.xl .ttl{font-size:22px;line-height:26px}
+.vc .foot{margin-top:0;display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:28px}
+.vc .meta{font-size:11px;line-height:14px;color:var(--muted)}
+.vc .tsv{position:static;width:28px;height:28px;background:none;border:0;border-radius:8px;display:grid;place-items:center;flex:none}.vc .tsv svg{stroke:var(--muted);fill:none}.vc .tsv:hover{background:#222630}.vc .tsv.on svg{fill:var(--amber);stroke:var(--amber)}
+@container (max-width:200px){.vc .meta{white-space:nowrap}.vc .ttl{font-size:17px;line-height:21px}}
 .mgrid.t2 .vc{align-self:start}
 .mgrid.t2{grid-template-columns:repeat(2,1fr);gap:18px;margin-bottom:8px}.mgrid.t3{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
 .hero{position:relative;aspect-ratio:21/9;border-radius:14px;overflow:hidden;border:1px solid var(--line);cursor:pointer;margin:6px 0 18px;background:#1D222C}.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .4s}.hero:hover img{transform:scale(1.03)}
@@ -275,7 +275,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const safe=u=>typeof u==='string'&&u.startsWith('https://')?u:'';
 const store={get(k,d){try{const v=localStorage.getItem('wired.'+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem('wired.'+k,JSON.stringify(v))}catch{}}};
-const VERSION=36; // keep equal to the number in sw.js CACHE
+const VERSION=37; // keep equal to the number in sw.js CACHE
 const TOPICS=[['Politics','Politics and Government','politics'],['Business','Business and Economy','business'],['Tech','Tech and Science','tech'],['Entertainment','Entertainment and Sports','ent']];
 const topicOf=c=>c==='Sports'?'Entertainment':c;
 const tcolor=c=>{const t=TOPICS.find(t=>t[0]===topicOf(c));return `var(--${t?t[2]:'gen'})`};
